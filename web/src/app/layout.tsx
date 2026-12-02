@@ -36,6 +36,12 @@ const jetbrains = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "¡Qué Pedo! — Habla español como chingón",
   description: "Real slang, real culture, real conversations. Learn the Spanish people actually speak.",
+  // iOS "Add to Home Screen": open full-screen like an app (see app/manifest.ts).
+  appleWebApp: {
+    capable: true,
+    title: "Chingón",
+    statusBarStyle: "default",
+  },
 };
 
 export default async function RootLayout({

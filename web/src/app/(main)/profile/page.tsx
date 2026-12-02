@@ -12,6 +12,7 @@ import { Sunburst, TalaveraTile } from "@/components/ui/motifs"
 import { BookIcon, FireIcon, GearIcon, SparkleIcon } from "@/components/ui/icons"
 import { useSubscription } from "@/contexts/SubscriptionProvider"
 import { LanguageSwitcher } from "@/components/features/profile/LanguageSwitcher"
+import { QuickTokenCard } from "@/components/features/profile/QuickTokenCard"
 import { ACHIEVEMENTS, colors as designColors, type Achievement } from "@chingon/shared"
 import { getUserAchievements } from "@/actions/achievements"
 
@@ -191,6 +192,7 @@ export default function ProfilePage() {
 
           {/* RIGHT */}
           <div className="space-y-4">
+            <QuickTokenCard />
             <div className="relative overflow-hidden rounded-[20px] bg-cielo-500 p-6 text-white">
               <div className="pointer-events-none absolute -right-5 -top-5 opacity-20">
                 <Sunburst size={160} color="var(--maiz-200)" />

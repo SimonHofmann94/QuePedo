@@ -1,39 +1,45 @@
-// Prompt + response schema for AI vocabulary generation.
+// Prompt + response schema for AI vocabulary generation (Claude structured outputs).
 // Kept out of the "use server" action so it can be imported by a check script:
 // a server action file can only export async functions, and pulling in
 // utils/supabase/server drags in next/headers. See vocabPrompt.check.ts.
-import { SchemaType, type ResponseSchema } from "@google/generative-ai"
-
-export const MODEL = "gemini-3-flash-preview"
 export const MAX_COUNT = 20
 export const MAX_PROMPT_WORDS = 50
 
-// Spanish words routinely carry several unrelated senses, so every language gets
-// a LIST of meanings. `de`/`en` are always present so the UI can follow the app
-// locale no matter which language the user typed their request in; `es` holds a
-// short Spanish definition, which is what a Spanish-locale learner wants to read.
-export const RESPONSE_SCHEMA: ResponseSchema = {
-    type: SchemaType.ARRAY,
-    items: {
-        type: SchemaType.OBJECT,
-        properties: {
-            term: { type: SchemaType.STRING },
-            translations: {
-                type: SchemaType.OBJECT,
+const meanings = { type: "array", items: { type: "string" } }
+
+// Structured outputs need an object at the root, so the word list sits under
+// `words`. Spanish words routinely carry several unrelated senses, so every
+// language gets a LIST of meanings. `de`/`en` are always present so the UI can
+// follow the app locale no matter which language the user typed their request
+// in; `es` holds a short Spanish definition, which is what a Spanish-locale
+// learner wants to read.
+export const RESPONSE_SCHEMA = {
+    type: "object",
+    properties: {
+        words: {
+            type: "array",
+            items: {
+                type: "object",
                 properties: {
-                    de: { type: SchemaType.ARRAY, items: { type: SchemaType.STRING } },
-                    en: { type: SchemaType.ARRAY, items: { type: SchemaType.STRING } },
-                    es: { type: SchemaType.ARRAY, items: { type: SchemaType.STRING } },
+                    term: { type: "string" },
+                    translations: {
+                        type: "object",
+                        properties: { de: meanings, en: meanings, es: meanings },
+                        required: ["de", "en", "es"],
+                        additionalProperties: false,
+                    },
+                    context_sentence: { type: "string" },
+                    difficulty_rating: { type: "integer" },
+                    tags: { type: "array", items: { type: "string" } },
+                    synonyms: { type: "array", items: { type: "string" } },
                 },
-                required: ["de", "en", "es"],
+                required: ["term", "translations", "context_sentence", "difficulty_rating", "tags", "synonyms"],
+                additionalProperties: false,
             },
-            context_sentence: { type: SchemaType.STRING },
-            difficulty_rating: { type: SchemaType.INTEGER },
-            tags: { type: SchemaType.ARRAY, items: { type: SchemaType.STRING } },
-            synonyms: { type: SchemaType.ARRAY, items: { type: SchemaType.STRING } },
         },
-        required: ["term", "translations", "context_sentence", "difficulty_rating", "tags", "synonyms"],
     },
+    required: ["words"],
+    additionalProperties: false,
 }
 
 export function buildPrompt(userPrompt: string, count: number, locale: string) {

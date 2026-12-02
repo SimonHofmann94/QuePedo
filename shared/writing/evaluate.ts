@@ -1,6 +1,6 @@
 // Writing grader — pure, offline fallback. No AI, no I/O.
 // Used directly as the graceful-degradation path when the AI grader is unavailable
-// (web Gemini call fails, or the mobile `evaluate-writing` edge function is absent).
+// (web Claude call fails, or the mobile `evaluate-writing` edge function is absent).
 
 import type { WritingFeedback, WritingPrompt } from './types'
 

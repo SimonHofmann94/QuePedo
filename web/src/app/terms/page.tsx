@@ -291,7 +291,8 @@ export default function TermsPage() {
           <section>
             <h2>8. AI-Generated Content</h2>
             <p>
-              Some features use Google&apos;s Gemini API to generate vocabulary,
+              Some features use AI models (Anthropic&apos;s Claude, and in parts of
+              the mobile app Google&apos;s Gemini) to generate vocabulary,
               translations, grammar exercises, and feedback. While we strive
               for accuracy, AI output may contain errors, omissions, or
               culturally inappropriate phrasing. We do not warrant the
