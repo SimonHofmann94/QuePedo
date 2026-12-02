@@ -2,6 +2,7 @@ import { getLocale } from "next-intl/server"
 import { ct } from "@chingon/shared"
 import { getAllCountries } from "@/lib/culture"
 import { CultureExplorer } from "@/components/features/culture/CultureExplorer"
+import { IllustratedMap } from "@/components/features/culture/map/IllustratedMap"
 
 export default async function CulturePage() {
   const [countries, locale] = await Promise.all([getAllCountries(), getLocale()])
@@ -36,7 +37,10 @@ export default async function CulturePage() {
           </div>
         </div>
 
-        <CultureExplorer countries={cards} />
+        <CultureExplorer
+          countries={cards}
+          map={<IllustratedMap countries={cards.map(({ id, flag, nameEs }) => ({ id, flag, nameEs }))} />}
+        />
       </div>
     </div>
   )
