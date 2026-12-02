@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import type { FlatImage } from "@/components/features/culture/CultureImage"
 import { FAMILY } from "@/components/features/culture/map/families"
+import { Corkboard, Polaroid } from "@/components/features/culture/Pinboard"
 
 /** One country, fully localized on the server. */
 export interface CultureCard {
@@ -23,9 +24,6 @@ export interface CultureCard {
   /** First slang entry. Only shown on countries without a photo yet. */
   teaser: { term: string; meaning: string } | null
 }
-
-/** Hand-pinned look: each polaroid hangs a little crooked, never twice the same in a row. */
-const TILTS = [-3, 2, -1.5, 2.5, -2, 1, 3, -2.5, 1.5, -1]
 
 /**
  * Wikimedia thumbnails are addressable by width, and 250/500 are on the
@@ -138,35 +136,13 @@ export function CultureExplorer({ countries, map }: { countries: CultureCard[]; 
       </div>
 
       {/* Pinnwand: every country as a polaroid pinned to a cork board */}
-      <div
-        className="mt-8 rounded-[24px] border-[6px] border-masa-600 p-4 shadow-[inset_0_2px_8px_rgba(26,25,21,0.35),0_5px_0_0_var(--ink-700)] sm:p-6"
-        style={{
-          // cork: masa base speckled with darker and lighter grains
-          backgroundColor: "var(--masa-400)",
-          backgroundImage:
-            "radial-gradient(color-mix(in srgb, var(--masa-600) 55%, transparent) 1px, transparent 1.4px), radial-gradient(color-mix(in srgb, var(--masa-50) 45%, transparent) 1px, transparent 1.4px)",
-          backgroundSize: "9px 9px, 13px 13px",
-          backgroundPosition: "0 0, 4px 6px",
-        }}
-      >
+      <Corkboard className="mt-8">
         <div className="grid grid-cols-2 gap-x-4 gap-y-7 pt-2 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">
           {countries.map((c, i) => {
             const fam = FAMILY[c.id] ?? "chili"
-            const tilt = TILTS[i % TILTS.length]
             return (
               <Link key={c.id} href={`/culture/${c.id}`} className="reveal group block">
-                <div
-                  className="relative bg-white p-2 pb-0 shadow-[0_8px_14px_-4px_rgba(26,25,21,0.45)] transition-transform duration-200 group-hover:z-10 group-hover:scale-[1.04] group-hover:!rotate-0 group-active:scale-[0.98] sm:p-2.5 sm:pb-0"
-                  style={{ rotate: `${tilt}deg` }}
-                >
-                  {/* push pin */}
-                  <span
-                    aria-hidden
-                    className="absolute -top-2.5 left-1/2 z-10 h-5 w-5 -translate-x-1/2 rounded-full border-2 border-ink-700 shadow-[0_3px_0_0_var(--ink-700)]"
-                    style={{
-                      background: `radial-gradient(circle at 35% 35%, white 0 2px, var(--${fam}-400) 3px)`,
-                    }}
-                  />
+                <Polaroid index={i} pin={fam} className="group-active:scale-[0.98]">
                   <div className="relative aspect-square w-full overflow-hidden bg-masa-100">
                     {c.hero ? (
                       <Image
@@ -201,12 +177,12 @@ export function CultureExplorer({ countries, map }: { countries: CultureCard[]; 
                       <div className="mt-1 line-clamp-2 text-[11px] leading-snug text-ink-500 sm:text-xs">{c.teaser.meaning}</div>
                     ) : null}
                   </div>
-                </div>
+                </Polaroid>
               </Link>
             )
           })}
         </div>
-      </div>
+      </Corkboard>
     </>
   )
 }
