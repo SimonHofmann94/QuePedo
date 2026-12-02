@@ -27,9 +27,9 @@ Name: **Chingón**. In den Details „Im Share-Sheet anzeigen“ aktivieren, Typ
 | 2 | **Wenn** *Kurzbefehleingabe* „hat keinen Wert“ | dann: **Nach Eingabe fragen** („Was willst du übersetzen?“), sonst: **Kurzbefehleingabe**. Nach „Ende Wenn“ ist das Ergebnis `Wenn-Ergebnis`. |
 | 3 | **Inhalte von URL abrufen** | URL: `https://<deine-domain>/api/quick` · Methode: POST · Header: `Authorization` = `Bearer ` + *Token* · Anfragetext: JSON, Feld `text` (Text) = *Wenn-Ergebnis* |
 | 4 | **Wörterbuchwert abrufen** | Schlüssel `display` aus *Inhalte von URL*. |
-| 5 | **Aus Menü auswählen** | Eingabeaufforderung: *Wörterbuchwert* (aus 4). Optionen: „Speichern“, „Fertig“. |
-| 6 | unter „Speichern“: **Inhalte von URL abrufen** | gleiche URL, POST, gleicher Header · JSON-Felder: `save` (Wörterbuch) = *Inhalte von URL* aus Schritt 3, `text` (Text) = *Wenn-Ergebnis* |
-| 7 | unter „Speichern“: **Wörterbuchwert abrufen** `display` → **Mitteilung anzeigen** | zeigt „¡Órale! … gespeichert“. |
+| 5 | **Hinweis anzeigen** (Show Alert) | Text: *Wörterbuchwert* (aus 4). „Abbrechen-Taste anzeigen“ an. „Abbrechen“ beendet den Kurzbefehl, „OK“ speichert. „Aus Menü auswählen“ kürzt den Text auf iOS, deshalb ein Hinweis. |
+| 6 | **Inhalte von URL abrufen** | gleiche URL, POST, gleicher Header · JSON-Felder: `save` (Wörterbuch) = *Inhalte von URL* aus Schritt 3, `text` (Text) = *Wenn-Ergebnis* |
+| 7 | **Wörterbuchwert abrufen** `display` → **Mitteilung anzeigen** | zeigt „¡Órale! … gespeichert“. |
 
 ### Benutzen
 
