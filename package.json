@@ -8,7 +8,7 @@
   "scripts": {
     "build:vocab": "node scripts/build-vocab.mjs",
     "build:grammar-exercises": "tsx scripts/build-grammar-exercises.mjs",
-    "build:culture-map": "node scripts/build-culture-map.mjs"
+    "build:culture-map": "node scripts/build-culture-map.mjs && node scripts/build-culture-country-maps.mjs"
   },
   "devDependencies": {
     "d3-geo": "^3.1.2",

@@ -1,24 +1,22 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Badge } from "@/components/ui/badge"
 import { TalaveraTile } from "@/components/ui/motifs"
-import {
-  CountrySightsMap,
-  type SightPin,
-} from "@/components/features/culture/CountrySightsMap"
+import { SelectableMap } from "@/components/features/culture/map/SelectableMap"
 import { CultureFigure, type FlatImage } from "@/components/features/culture/CultureImage"
 
 /** All strings are already localized on the server — components see plain text. */
 export interface CountrySectionsProps {
-  countryId: string
+  /** Server-rendered <CountryMap> for "Qué visitar". */
+  sightsMap: ReactNode
   capital: string
   population: string
   intro: string
   funFact: string
   slang: { term: string; meaning: string; example?: string }[]
   vocabulary: { es: string; translation: string; note?: string }[]
-  sights: (SightPin & { image?: FlatImage })[]
+  sights: { name: string; description: string; emoji: string; image?: FlatImage }[]
   food: { name: string; description: string; image?: FlatImage }[]
   festivals: { name: string; when: string; description: string; image?: FlatImage }[]
   etiquette: { title: string; text: string }[]
@@ -56,7 +54,7 @@ function SectionHead({
 }
 
 export function CountrySections({
-  countryId,
+  sightsMap,
   capital,
   population,
   intro,
@@ -207,9 +205,9 @@ export function CountrySections({
       {sights.length > 0 ? (
         <section id="visitar" className="scroll-mt-20 pt-12">
           <SectionHead eyebrow="Lugares" title="Qué visitar" tone="text-cielo-600" />
-          <div className="mt-4 h-[380px] overflow-hidden rounded-[24px] border border-cielo-200 bg-cielo-50 shadow-sm">
-            <CountrySightsMap countryId={countryId} sights={sights} />
-          </div>
+          <SelectableMap className="mt-4 overflow-hidden rounded-[24px] border-2 border-ink-700 bg-cielo-100 shadow-[0_5px_0_0_var(--ink-700)] md:mx-auto md:max-w-xl">
+            {sightsMap}
+          </SelectableMap>
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {sights.map((s) => (
               <article
