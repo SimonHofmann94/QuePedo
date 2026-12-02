@@ -1,6 +1,6 @@
 "use server"
 
-import { createClient } from "@/utils/supabase/server"
+import { createClient, getAuthUser } from "@/utils/supabase/server"
 import { createServiceRoleClient } from "@/utils/supabase/admin"
 import {
   cultureCountrySchema,
@@ -126,8 +126,7 @@ type AdminActionResult = { success: boolean; error?: string }
 async function requireAdminActingOnOther(targetUserId: string): Promise<
   { ok: true; callerId: string } | { ok: false; error: string }
 > {
-  const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getAuthUser()
   if (!user) return { ok: false, error: "No has iniciado sesión" }
   if (!(await isCallerAdmin())) return { ok: false, error: "Solo admins" }
   if (user.id === targetUserId) return { ok: false, error: "No puedes hacer esto con tu propia cuenta" }

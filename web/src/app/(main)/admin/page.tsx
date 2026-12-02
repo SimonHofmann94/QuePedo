@@ -1,7 +1,7 @@
 import Link from "next/link"
 import { redirect } from "next/navigation"
 import { isCallerAdmin, adminListUsers, adminStats } from "@/actions/admin"
-import { createClient } from "@/utils/supabase/server"
+import { getAuthUser } from "@/utils/supabase/server"
 import { AdminUsersTable } from "./AdminUsersTable"
 
 // Admin dashboard v1 — users + subscriptions. Server-side gated; every RPC
@@ -11,11 +11,10 @@ export default async function AdminPage() {
   const admin = await isCallerAdmin()
   if (!admin) redirect("/dashboard")
 
-  const supabase = await createClient()
   const [stats, users, { data: { user } }] = await Promise.all([
     adminStats(),
     adminListUsers(),
-    supabase.auth.getUser(),
+    getAuthUser(),
   ])
 
   const kpis = [

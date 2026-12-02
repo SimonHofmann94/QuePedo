@@ -1,7 +1,7 @@
 import { cookies } from "next/headers"
 import { getRequestConfig } from "next-intl/server"
 import { getMessages, isLocale, resolveLocale } from "@chingon/shared"
-import { createClient } from "@/utils/supabase/server"
+import { createClient, getAuthUser } from "@/utils/supabase/server"
 import { LOCALE_COOKIE } from "./config"
 
 // Locale resolution order: cookie → (if logged in) user_profiles.app_locale →
@@ -23,7 +23,7 @@ export default getRequestConfig(async () => {
     let profileLocale: string | null | undefined
     try {
         const supabase = await createClient()
-        const user = (await supabase.auth.getUser()).data.user
+        const user = (await getAuthUser()).data.user
         if (user) {
             const { data } = await supabase
                 .from("user_profiles")

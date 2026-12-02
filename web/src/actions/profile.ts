@@ -1,7 +1,7 @@
 "use server"
 
 import { cookies } from "next/headers"
-import { createClient } from "@/utils/supabase/server"
+import { createClient, getAuthUser } from "@/utils/supabase/server"
 import { userProfileSchema, type UserProfileInput } from "@/types/schemas"
 import { revalidatePath } from "next/cache"
 import { getPostHogServer } from "@/lib/posthog-server"
@@ -12,7 +12,7 @@ import { LOCALE_COOKIE } from "@/i18n/config"
 export async function getUserProfile(userId?: string) {
     const supabase = await createClient()
 
-    const targetUserId = userId || (await supabase.auth.getUser()).data.user?.id
+    const targetUserId = userId || (await getAuthUser()).data.user?.id
 
     if (!targetUserId) {
         return { error: "Not authenticated" }
@@ -33,7 +33,7 @@ export async function getUserProfile(userId?: string) {
 
 export async function updateUserProfile(profileData: UserProfileInput) {
     const supabase = await createClient()
-    const user = (await supabase.auth.getUser()).data.user
+    const user = (await getAuthUser()).data.user
 
     if (!user) {
         return { error: "Not authenticated" }
@@ -97,7 +97,7 @@ export async function setAppLocale(locale: string) {
     })
 
     const supabase = await createClient()
-    const user = (await supabase.auth.getUser()).data.user
+    const user = (await getAuthUser()).data.user
     if (user) {
         const { error } = await supabase
             .from("user_profiles")

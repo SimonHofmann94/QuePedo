@@ -6,6 +6,13 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
   transpilePackages: ["@chingon/shared"],
+  // Client router cache: keep a visited page's server payload for 30s, so
+  // switching back and forth between tabs is instant instead of re-rendering
+  // on the server each time (the default for dynamic pages is 0s). Server
+  // actions that call revalidatePath()/router.refresh() still clear it.
+  experimental: {
+    staleTimes: { dynamic: 30 },
+  },
   // Culture photos come from Wikimedia Commons. `pathname` is scoped to
   // /wikipedia/commons/** on purpose: the /wikipedia/en/** tree holds non-free
   // fair-use files, and keeping it unservable enforces the license rule at the

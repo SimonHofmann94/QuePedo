@@ -3,7 +3,7 @@
 import { getLocale } from "next-intl/server"
 import { z } from "zod"
 import { generatedVocabularySchema, type GeneratedVocabularyWord } from "@/types/schemas"
-import { createClient } from "@/utils/supabase/server"
+import { getAuthUser } from "@/utils/supabase/server"
 import { ClaudeError, claudeJson } from "@chingon/shared/ai/claude"
 import {
     MAX_COUNT,
@@ -15,8 +15,7 @@ import {
 export async function generateVocabulary(userPrompt: string, count: number = 5): Promise<GeneratedVocabularyWord[]> {
     // This action spends money. Anonymous callers used to be able to drive the
     // AI bill straight from the landing page.
-    const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getAuthUser()
     if (!user) throw new Error("Not authenticated")
 
     const trimmed = userPrompt.trim()
