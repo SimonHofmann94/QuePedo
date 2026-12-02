@@ -2,6 +2,7 @@
 
 // Quick translate: the page the home-screen web app opens on (manifest
 // start_url). One field, one answer, save only on an explicit tap.
+import Link from "next/link"
 import { useRef, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -16,6 +17,7 @@ export default function QuickPage() {
   const [text, setText] = useState("")
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [needsLogin, setNeedsLogin] = useState(false)
   const [result, setResult] = useState<{ input: string; word: QuickWord; exists: boolean } | null>(null)
   const [saveState, setSaveState] = useState<SaveState>("idle")
   const inputRef = useRef<HTMLInputElement>(null)
@@ -31,6 +33,7 @@ export default function QuickPage() {
     setLoading(false)
     if (res.error || !res.word) {
       setError(res.error ?? "Algo salió mal.")
+      setNeedsLogin(res.needsLogin ?? false)
       setResult(null)
       return
     }
@@ -96,6 +99,11 @@ export default function QuickPage() {
         {error && (
           <div className="rounded-[14px] border-2 border-rosa-300 bg-rosa-50 p-4 text-sm text-rosa-700">
             <strong>¡Ay, no!</strong> {error}
+            {needsLogin && (
+              <Link href="/login" className="ml-2 font-bold text-chili-600 underline underline-offset-4">
+                Iniciar sesión
+              </Link>
+            )}
           </div>
         )}
 

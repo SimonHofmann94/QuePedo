@@ -11,10 +11,10 @@ export type QuickToken = { id: string; name: string; created_at: string; last_us
 
 export async function translateQuick(
     text: string,
-): Promise<{ word?: QuickWord; exists?: boolean; error?: string }> {
+): Promise<{ word?: QuickWord; exists?: boolean; error?: string; needsLogin?: boolean }> {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
-    if (!user) return { error: "Inicia sesión primero." }
+    if (!user) return { error: "Inicia sesión primero.", needsLogin: true }
 
     const input = normalizeQuickInput(text)
     if (!input) return { error: "Escribe una palabra (máx. 200 caracteres)." }
