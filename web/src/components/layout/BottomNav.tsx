@@ -8,6 +8,7 @@ import { Tabbar, TabbarLink, Sheet } from "konsta/react"
 import { Grid2x2, Languages, ShieldCheck } from "lucide-react"
 import { cn } from "@/lib/utils"
 import {
+    isFocusRoute,
     isNavActive,
     mobileMoreItems,
     mobileTabItems,
@@ -28,6 +29,8 @@ export function BottomNav({ isAdmin = false }: { isAdmin?: boolean }) {
     const pathname = usePathname()
     const t = useTranslations("nav")
     const [moreOpen, setMoreOpen] = useState(false)
+
+    if (isFocusRoute(pathname)) return null
 
     const moreActive =
         mobileMoreItems.some((i) => isNavActive(pathname, i.href)) ||

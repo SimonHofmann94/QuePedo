@@ -46,3 +46,12 @@ export const mobileMoreItems: NavigationItem[] = (
 export function isNavActive(pathname: string, href: string) {
     return pathname === href || pathname.startsWith(`${href}/`)
 }
+
+/**
+ * Exercise "play" screens run full-screen on phones: no app header or tab bar,
+ * so the prompt and the answer field both fit above the iOS keyboard. Each of
+ * these screens has its own back button.
+ */
+export function isFocusRoute(pathname: string) {
+    return /^\/exercises\/[^/]+\/play(\/|$)/.test(pathname)
+}
