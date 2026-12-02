@@ -1,18 +1,12 @@
 "use client"
 
-import { useState } from "react"
-import dynamic from "next/dynamic"
+import { useState, type ReactNode } from "react"
 import Link from "next/link"
 import { X } from "lucide-react"
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import type { FlatImage } from "@/components/features/culture/CultureImage"
-
-const WorldMap = dynamic(
-  () => import("@/components/features/culture/WorldMap").then((m) => m.WorldMap),
-  { ssr: false },
-)
 
 /** One country, fully localized on the server. */
 export interface CultureCard {
@@ -38,7 +32,12 @@ function atWidth(url: string, w: 250 | 500): string {
   return url.replace(/\/\d+px-/, `/${w}px-`)
 }
 
-export function CultureExplorer({ countries }: { countries: CultureCard[] }) {
+/**
+ * `map` is the server-rendered <IllustratedMap>. Taps are handled here by
+ * delegation on the `data-country` attribute, so the map's ~50 KB of shape
+ * data stays in the HTML and never ships as JavaScript.
+ */
+export function CultureExplorer({ countries, map }: { countries: CultureCard[]; map: ReactNode }) {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const selected = selectedId
     ? countries.find((c) => c.id === selectedId) ?? null
@@ -46,15 +45,35 @@ export function CultureExplorer({ countries }: { countries: CultureCard[] }) {
 
   return (
     <>
-      <div className="relative">
-        <div className="h-[480px] overflow-hidden rounded-[24px] border border-cielo-200 bg-cielo-50 shadow-sm">
-          {/* countries (server prop) and setSelectedId are referentially stable,
-              so selecting a country never rebuilds the amCharts map. */}
-          <WorldMap countries={countries} onSelect={setSelectedId} />
+      <div className="md:grid md:grid-cols-[minmax(0,560px)_300px] md:items-start md:gap-6">
+        <div
+          className="overflow-hidden rounded-[24px] border-2 border-ink-700 bg-cielo-100 shadow-[0_5px_0_0_var(--ink-700)]"
+          onClick={(e) => {
+            const hit = (e.target as Element).closest("[data-country]")
+            const id = hit?.getAttribute("data-country")
+            if (id) setSelectedId(id)
+          }}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" && e.key !== " ") return
+            const id = (e.target as Element).getAttribute("data-country")
+            if (id) {
+              e.preventDefault()
+              setSelectedId(id)
+            }
+          }}
+        >
+          {selectedId ? (
+            <style>{`
+              .cmap [data-country="${selectedId}"] .shape { fill: var(--c-on); }
+              .cmap [data-country="${selectedId}"] .cmap-pin-face { fill: var(--c-fill); }
+              .cmap [data-country="${selectedId}"] .cmap-tag { display: inline; }
+            `}</style>
+          ) : null}
+          {map}
         </div>
 
-        {/* Preview card — in-flow below the map on mobile, overlaid bottom-left on md+ */}
-        <div className="mt-3 rounded-[16px] border border-ink-100 bg-white p-4 shadow-lg md:absolute md:bottom-5 md:left-5 md:z-10 md:mt-0 md:w-[280px]">
+        {/* Preview card — below the map on mobile, beside it on md+ */}
+        <div className="mt-4 rounded-[16px] border border-ink-100 bg-white p-4 shadow-lg md:sticky md:top-6 md:mt-0">
           {selected ? (
             <div className="relative pr-5">
               <button
@@ -107,7 +126,7 @@ export function CultureExplorer({ countries }: { countries: CultureCard[] }) {
                 Toca un país 👆
               </div>
               <div className="mt-1 text-xs text-ink-500">
-                Elige un país del mapa para ver su slang, vocabulario y lugares.
+                Toca una bandera o un país del mapa para ver su slang, vocabulario y lugares.
               </div>
             </>
           )}

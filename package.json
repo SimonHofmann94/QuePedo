@@ -7,9 +7,14 @@
   ],
   "scripts": {
     "build:vocab": "node scripts/build-vocab.mjs",
-    "build:grammar-exercises": "tsx scripts/build-grammar-exercises.mjs"
+    "build:grammar-exercises": "tsx scripts/build-grammar-exercises.mjs",
+    "build:culture-map": "node scripts/build-culture-map.mjs"
   },
   "devDependencies": {
-    "tsx": "^4.21.0"
+    "d3-geo": "^3.1.2",
+    "topojson-client": "^3.1.0",
+    "topojson-simplify": "^3.0.3",
+    "tsx": "^4.21.0",
+    "world-atlas": "^2.0.2"
   }
 }
