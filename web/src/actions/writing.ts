@@ -1,6 +1,6 @@
 'use server'
 
-import { GoogleGenerativeAI } from "@google/generative-ai"
+import { claudeJson } from "@chingon/shared/ai/claude"
 import { z } from "zod"
 import {
   buildWritingPrompt,
@@ -29,11 +29,36 @@ const feedbackSchema = z.object({
 })
 
 /**
- * Grade a piece of Spanish writing with Gemini. Premium-gated.
+ * Grade a piece of Spanish writing with Claude. Premium-gated.
  * Never throws: on any failure (not premium, no key, AI error, bad JSON) it
  * falls back to the shared offline `evaluateWriting` heuristic so the UI always
  * has something to show.
  */
+// Structured-outputs twin of feedbackSchema; Zod still validates the ranges.
+const FEEDBACK_JSON_SCHEMA = {
+  type: "object",
+  properties: {
+    score: { type: "integer" },
+    note: { type: "string" },
+    corrections: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          wrong: { type: "string" },
+          correct: { type: "string" },
+          explanation: { type: "string" },
+        },
+        required: ["wrong", "correct", "explanation"],
+        additionalProperties: false,
+      },
+    },
+    strengths: { type: "array", items: { type: "string" } },
+  },
+  required: ["score", "note", "corrections", "strengths"],
+  additionalProperties: false,
+}
+
 export async function getWritingFeedback(
   level: string,
   chapterId: number,
@@ -64,17 +89,13 @@ export async function getWritingFeedback(
 
   if (text.trim()) await recordActivity()
 
-  const apiKey = process.env.GEMINI_API_KEY
-  if (!apiKey || !text.trim()) {
+  if (!process.env.ANTHROPIC_API_KEY || !text.trim()) {
     return evaluateWriting(text, safePrompt)
   }
 
   try {
     const chapter = getChapter(level, chapterId)
     const chapterContent = chapter ? serializeChapterContent(chapter) : ""
-
-    const genAI = new GoogleGenerativeAI(apiKey)
-    const model = genAI.getGenerativeModel({ model: "gemini-3-flash-preview" })
 
     const aiPrompt = `
 You are a warm, encouraging Mexican Spanish teacher grading a short student text.
@@ -89,7 +110,7 @@ The student wrote:
 ${text}
 """
 
-Grade it and return ONLY a JSON object (no markdown) with this exact shape:
+Grade it and return a JSON object with this shape:
 {
   "score": <integer 0-100, based on grammar, vocabulary and how well it fits the task>,
   "note": "<one short encouraging note in MEXICAN SPANISH, e.g. uses '¡Órale!', '¡chingón!', '¡Ándale!'>",
@@ -105,11 +126,8 @@ Rules:
 - score reflects this level (${safePrompt.level.toUpperCase()}).
 `.trim()
 
-    const result = await model.generateContent(aiPrompt)
-    const raw = (await result.response).text()
-    const jsonStr = raw.replace(/```json\n?|\n?```/g, "").trim()
-    const parsed = feedbackSchema.parse(JSON.parse(jsonStr))
-    return parsed
+    const raw = await claudeJson({ prompt: aiPrompt, schema: FEEDBACK_JSON_SCHEMA, effort: "medium" })
+    return feedbackSchema.parse(raw)
   } catch (error) {
     console.error("[getWritingFeedback] falling back to offline grader:", error)
     return evaluateWriting(text, safePrompt)

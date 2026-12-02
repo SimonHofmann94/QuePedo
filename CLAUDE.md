@@ -21,7 +21,7 @@ A full-stack Spanish language learning application with vocabulary management, A
 | Framework      | Next.js 16 (App Router, React 19, TypeScript 5)    |
 | Styling        | Tailwind CSS 4, shadcn/ui (new-york), Styled Components |
 | Database/Auth  | Supabase (PostgreSQL, Auth, RLS)                   |
-| AI             | Google Gemini API (`gemini-3-flash-preview`)        |
+| AI             | Claude API (`claude-sonnet-5-5`) via `shared/ai/claude.ts` |
 | Maps           | amCharts 5                                         |
 | Forms          | React Hook Form + Zod                              |
 | Icons          | Lucide React                                       |
@@ -33,7 +33,7 @@ A full-stack Spanish language learning application with vocabulary management, A
 | -------------- | -------------------------------------------------- |
 | Framework      | React Native + Expo                                |
 | Shared backend | Supabase (same project — shared DB, Auth, RLS)     |
-| AI             | Google Gemini API (via shared server actions or API)|
+| AI             | Claude API via server actions; Supabase Edge Functions still on Gemini (migration pending) |
 
 ## Design System — ¡Qué Pedo!
 
@@ -139,7 +139,7 @@ QuePedo/
 - Node.js (LTS recommended)
 - npm
 - A Supabase project
-- A Google Gemini API key
+- An Anthropic API key (platform.claude.com)
 
 ### Environment Variables
 
@@ -148,7 +148,7 @@ Create `web/.env.local`:
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
-GEMINI_API_KEY=your-google-gemini-api-key
+ANTHROPIC_API_KEY=your-anthropic-api-key
 ```
 
 ### Installation & Development
@@ -203,14 +203,15 @@ Landing (/) → Login/Signup → Google OAuth or Email/Password
 
 ### AI Integration
 
-- Server action `src/actions/ai.ts` calls Google Gemini to generate vocabulary.
+- All Claude calls go through `shared/ai/claude.ts` (`claudeJson`, server-only, not exported from `shared/index.ts`). Callers: `src/actions/ai.ts` (vocabulary), `src/actions/grammar.ts` (grammar pool), `src/actions/writing.ts` (writing feedback), `scripts/build-grammar-exercises.mjs`.
+- Model: `claude-sonnet-5-5` for every task. Structured outputs where the shape fits a JSON schema; Zod validates every response.
 - Generates: Spanish terms, translations, context sentences, difficulty ratings, tags, synonyms.
 
 ## Key Features
 
 1. **Vocabulary Management** — Add manually or via AI, search/filter/edit/bulk-delete, JSONB translations
 2. **Quiz System** — Configurable difficulty, CEFR levels (A1–C2), two direction modes, results tracking
-3. **AI Vocabulary Generation** — Prompt-based generation via Gemini API
+3. **AI Vocabulary Generation** — Prompt-based generation via the Claude API
 4. **Dashboard** — Stats cards, streak calendar, recent activity, quick actions
 5. **Onboarding** — 5-step flow collecting language, proficiency, goals, learning style
 6. **Cultural Content** — Interactive world map (amCharts), culture lessons by region
@@ -222,7 +223,7 @@ The web app is configured for **Vercel**:
 
 1. Push to GitHub
 2. Connect repo in Vercel dashboard
-3. Set environment variables (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `GEMINI_API_KEY`)
+3. Set environment variables (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `ANTHROPIC_API_KEY`)
 4. Deploy (auto-deploys on push)
 5. Set Supabase OAuth redirect URL to `https://<your-domain>/auth/callback`
 

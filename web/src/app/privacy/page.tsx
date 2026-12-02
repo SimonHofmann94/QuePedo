@@ -230,9 +230,17 @@ export default function PrivacyPage() {
                 delivery.
               </li>
               <li>
-                <strong>Google LLC — Gemini API</strong> (USA) — AI vocabulary
-                and grammar generation. Prompts you submit are sent to Google
-                for processing. Google&apos;s API terms apply to that processing.
+                <strong>Anthropic PBC — Claude API</strong> (USA) — AI
+                vocabulary, translation, grammar generation, and writing
+                feedback. Prompts and texts you submit to these features are
+                sent to Anthropic for processing. Anthropic does not use API
+                data to train its models.
+              </li>
+              <li>
+                <strong>Google LLC — Gemini API</strong> (USA) — AI features in
+                the mobile app while they move to Claude. Prompts, texts, and
+                speaking audio you submit there are sent to Google for
+                processing.
               </li>
               <li>
                 <strong>RevenueCat Inc.</strong> (USA) — subscription state

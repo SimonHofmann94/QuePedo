@@ -6,14 +6,14 @@
  *   shared/content/grammar-exercises/{a1,a2,b1,b2,c1,c2}.json
  *
  * Usage (via tsx so .ts imports from shared/ resolve):
- *   GEMINI_API_KEY=xxx npm run build:grammar-exercises                         # all levels
- *   GEMINI_API_KEY=xxx npm run build:grammar-exercises -- a1 a2                # only a1+a2
- *   GEMINI_API_KEY=xxx npm run build:grammar-exercises -- --chapter a1:0
+ *   ANTHROPIC_API_KEY=xxx npm run build:grammar-exercises                         # all levels
+ *   ANTHROPIC_API_KEY=xxx npm run build:grammar-exercises -- a1 a2                # only a1+a2
+ *   ANTHROPIC_API_KEY=xxx npm run build:grammar-exercises -- --chapter a1:0
  *   npm run build:grammar-exercises -- --dry-run                               # no API calls
  *
- *   GEMINI_API_KEY=xxx npm run build:grammar-exercises -- --to-db            # grow the DB pool
+ *   ANTHROPIC_API_KEY=xxx npm run build:grammar-exercises -- --to-db            # grow the DB pool
  *
- * Per chapter: 1 Gemini call returning 12 exercises (3 of each type).
+ * Per chapter: 1 Claude call returning 12 exercises (3 of each type).
  *
  * Two destinations:
  *   default    → bakes into the level JSON. Skips chapters already present,
@@ -44,45 +44,23 @@ const LEVEL_TITLES = {
   c2: 'Mastery Spanish Grammar',
 }
 
-// Model ladder and prompt both live in shared/grammar/prompt.ts so the admin
-// generator in the web app emits identical exercises. Filled by loadShared().
-let MODELS = []
+// The prompt lives in shared/grammar/prompt.ts and the Claude call in
+// shared/ai/claude.ts, so the admin generator in the web app emits identical
+// exercises. Filled by loadShared().
+let MODEL = ''
 let buildPrompt = null
 let toPoolItems = null
-
-const RETRYABLE = new Set([429, 500, 502, 503, 504])
+let claudeJson = null
 
 async function loadShared() {
   // Use ESM dynamic import; tsx handles the .ts files.
   const grammar = await import(path.join(ROOT, 'shared', 'grammar', 'index.ts'))
-  MODELS = [...grammar.GRAMMAR_MODELS]
+  const claude = await import(path.join(ROOT, 'shared', 'ai', 'claude.ts'))
+  MODEL = claude.CLAUDE_MODEL
+  claudeJson = claude.claudeJson
   buildPrompt = grammar.buildGrammarPrompt
   toPoolItems = grammar.toPoolItems
   return { grammar }
-}
-
-async function callGemini(prompt, apiKey, model) {
-  const r = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.3,
-          responseMimeType: 'application/json',
-        },
-      }),
-    },
-  )
-  if (!r.ok) {
-    const errText = await r.text()
-    const err = new Error(`Gemini ${r.status}: ${errText.slice(0, 200)}`)
-    err.status = r.status
-    throw err
-  }
-  return r.json()
 }
 
 function validateExercises(arr) {
@@ -120,35 +98,25 @@ function validateExercises(arr) {
   return counts
 }
 
-async function generateForChapter(level, chapter, apiKey, serializeFn) {
+async function generateForChapter(level, chapter, _apiKey, serializeFn) {
   const prompt = buildPrompt(level, chapter.title, serializeFn(chapter))
-
+  // The SDK already retries 429/5xx with backoff. One extra round covers the
+  // case where Claude returns a batch that fails validation.
   let lastErr
-  for (const model of MODELS) {
-    const delays = [2000, 5000, 12000, 30000]
-    for (let attempt = 0; attempt <= delays.length; attempt++) {
-      try {
-        const data = await callGemini(prompt, apiKey, model)
-        const raw = data.candidates?.[0]?.content?.parts?.[0]?.text ?? '[]'
-        const parsed = JSON.parse(raw)
-        const counts = validateExercises(parsed)
-        process.stdout.write(
-          ` ✓ [${counts.multiple_choice}MC ${counts.fill_in_blank}FIB ${counts.sentence_reorder}SR ${counts.error_correction}EC]`,
-        )
-        return parsed
-      } catch (e) {
-        lastErr = e
-        if (!e.status || !RETRYABLE.has(e.status)) {
-          break
-        }
-        if (attempt === delays.length) break
-        process.stdout.write(` [${model} ${e.status} retry in ${delays[attempt] / 1000}s]`)
-        await new Promise((r) => setTimeout(r, delays[attempt]))
-      }
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const parsed = await claudeJson({ prompt, effort: 'medium' })
+      const counts = validateExercises(parsed)
+      process.stdout.write(
+        ` ✓ [${counts.multiple_choice}MC ${counts.fill_in_blank}FIB ${counts.sentence_reorder}SR ${counts.error_correction}EC]`,
+      )
+      return parsed
+    } catch (e) {
+      lastErr = e
+      process.stdout.write(` [${MODEL} ${e.message} → retry]`)
     }
-    process.stdout.write(` [${model} failed → next]`)
   }
-  throw lastErr ?? new Error('All models exhausted')
+  throw lastErr
 }
 
 /**
@@ -210,7 +178,7 @@ async function growPool(level, levelData, apiKey, chapterFilter, serializeFn) {
     process.stdout.write(`  Ch ${chapter.id}: ${chapter.title.slice(0, 50)}…`)
     try {
       const exercises = await generateForChapter(level, chapter, apiKey, serializeFn)
-      const n = await pushToDb(level, chapter.id, exercises, MODELS[0])
+      const n = await pushToDb(level, chapter.id, exercises, MODEL)
       total += n
       process.stdout.write(` → +${n} new${n < exercises.length ? ` (${exercises.length - n} dupes)` : ''}\n`)
     } catch (e) {
@@ -228,8 +196,8 @@ async function buildLevel(level, levelData, apiKey, dryRun, chapterFilter, seria
   let existing = {
     level: level.toUpperCase(),
     title: LEVEL_TITLES[level],
-    source: 'Gemini-generated, validated against GrammarQuestion schema',
-    model: MODELS[0],
+    source: 'Claude-generated, validated against GrammarQuestion schema',
+    model: MODEL,
     generatedAt: new Date().toISOString().split('T')[0],
     chapters: {},
   }
@@ -255,7 +223,7 @@ async function buildLevel(level, levelData, apiKey, dryRun, chapterFilter, seria
     return
   }
   if (!apiKey) {
-    console.log('  ⚠ No GEMINI_API_KEY — skipping translation')
+    console.log('  ⚠ No ANTHROPIC_API_KEY — skipping translation')
     return
   }
 
@@ -298,9 +266,9 @@ async function main() {
     ? [singleChapter.level]
     : (levelArgs.length > 0 ? levelArgs : LEVELS)
 
-  const apiKey = process.env.GEMINI_API_KEY
+  const apiKey = process.env.ANTHROPIC_API_KEY
   if (!apiKey && !dryRun) {
-    console.warn('⚠ GEMINI_API_KEY not set. Use --dry-run to preview without translation.')
+    console.warn('⚠ ANTHROPIC_API_KEY not set. Use --dry-run to preview without translation.')
   }
 
   await fs.mkdir(OUT_DIR, { recursive: true })

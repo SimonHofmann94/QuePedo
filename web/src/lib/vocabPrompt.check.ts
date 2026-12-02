@@ -1,43 +1,23 @@
-// Live check for AI vocabulary generation. Hits Gemini, so it needs a key:
-//   GEMINI_API_KEY=… npx tsx web/src/lib/vocabPrompt.check.ts
+// Live check for AI vocabulary generation. Hits Claude, so it needs a key:
+//   ANTHROPIC_API_KEY=… npx tsx web/src/lib/vocabPrompt.check.ts
 // Imports the REAL prompt and schema the server action uses, so it can't drift
 // from what ships. Asserts the two things the feature promises: every language
 // present, and genuinely polysemous words coming back with several meanings.
 import assert from 'node:assert/strict'
-import { MODEL, RESPONSE_SCHEMA, buildPrompt } from './vocabPrompt'
+import { RESPONSE_SCHEMA, buildPrompt } from './vocabPrompt'
+import { claudeJson } from '../../../shared/ai/claude'
 import { generatedVocabularySchema } from '../../../shared/types/schemas'
 import { z } from 'zod'
 
 async function main() {
-  const apiKey = process.env.GEMINI_API_KEY
-  if (!apiKey) {
-    console.error('✗ GEMINI_API_KEY not set')
+  if (!process.env.ANTHROPIC_API_KEY) {
+    console.error('✗ ANTHROPIC_API_KEY not set')
     process.exit(1)
   }
 
   const prompt = buildPrompt('el banco, el tiempo, la carta', 3, 'de')
-
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${apiKey}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          responseSchema: RESPONSE_SCHEMA,
-        },
-      }),
-    },
-  )
-  // Read the body ONCE — an assert message is evaluated eagerly, so awaiting
-  // res.text() inside it consumes the stream even on success.
-  const bodyText = await res.text()
-  assert.ok(res.ok, `Gemini ${res.status}: ${bodyText.slice(0, 200)}`)
-
-  const raw = JSON.parse(bodyText).candidates?.[0]?.content?.parts?.[0]?.text ?? '[]'
-  const words = z.array(generatedVocabularySchema).parse(JSON.parse(raw))
+  const raw = await claudeJson({ prompt, schema: RESPONSE_SCHEMA, effort: 'low' })
+  const { words } = z.object({ words: z.array(generatedVocabularySchema) }).parse(raw)
 
   assert.ok(words.length > 0, 'model returned no words')
   for (const w of words) {

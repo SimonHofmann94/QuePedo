@@ -1,10 +1,10 @@
-// Few-shot examples for Gemini grammar-exercise generation.
+// Few-shot examples for AI grammar-exercise generation.
 // One canonical example per question type — used in the system prompt
 // to anchor tone, explanation style, and JSON shape. Edit these and
 // re-run scripts/build-grammar-exercises.mjs to refine the bake.
 //
 // Goals:
-// - Show the format Gemini must emit (matches Zod schema)
+// - Show the format the model must emit (matches Zod schema)
 // - Demonstrate good distractors (plausible but wrong)
 // - Demonstrate bilingual explanation pattern (English explanation,
 //   Spanish examples)
@@ -65,7 +65,7 @@ export const fewShotExamples = {
 
 /**
  * Render the few-shot block as a single JSON-formatted string suitable
- * for embedding in a Gemini prompt. The model sees ALL FOUR types in
+ * for embedding in the generation prompt. The model sees ALL FOUR types in
  * one go so it learns the exact shape.
  */
 export function fewShotPromptBlock(): string {

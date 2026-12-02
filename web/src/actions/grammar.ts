@@ -1,9 +1,8 @@
 "use server"
 
-import { GoogleGenerativeAI } from "@google/generative-ai"
+import { CLAUDE_MODEL, ClaudeError, claudeJson } from "@chingon/shared/ai/claude"
 import {
   EXERCISES_PER_GENERATION,
-  GRAMMAR_MODELS,
   buildGrammarPrompt,
   getChapter,
   grammarQuestionsArraySchema,
@@ -65,48 +64,32 @@ export async function adminGenerateGrammarExercises(
   const chapter = getChapter(level, chapterId)
   if (!chapter) return { generated: 0, inserted: 0, error: "Capítulo no encontrado" }
 
-  const apiKey = process.env.GEMINI_API_KEY
-  if (!apiKey) {
-    console.error("[grammar] GEMINI_API_KEY is not set")
-    return { generated: 0, inserted: 0, error: "API key no configurada" }
-  }
-
   const wanted = Math.min(Math.max(Math.trunc(count) || EXERCISES_PER_GENERATION, 4), 16)
   const prompt = buildGrammarPrompt(level, chapter.title, serializeChapterContent(chapter), wanted)
-  const genAI = new GoogleGenerativeAI(apiKey)
 
   let exercises: GrammarQuestion[] | null = null
-  let usedModel: string | undefined
+  const usedModel = CLAUDE_MODEL
   let lastError = "El modelo no devolvió ejercicios válidos"
 
-  // Same ladder as the offline bake: cheapest model first, fall through on
-  // rate limits or malformed output.
-  for (const modelName of GRAMMAR_MODELS) {
-    try {
-      const model = genAI.getGenerativeModel({
-        model: modelName,
-        // Same config as the offline bake that produced all 936 baked items:
-        // JSON mime type only. Shape is enforced by Zod below, which the
-        // OpenAPI-subset responseSchema cannot express anyway (options is a
-        // 4-tuple).
-        generationConfig: {
-          temperature: 0.3,
-          responseMimeType: "application/json",
-        },
-      })
-      const result = await model.generateContent(prompt)
-      const parsed = grammarQuestionsArraySchema.safeParse(JSON.parse(result.response.text()))
-      if (!parsed.success) {
-        lastError = `Respuesta inválida de ${modelName}`
-        continue
-      }
+  // No JSON schema here: the four exercise shapes (and the 4-tuple options)
+  // go beyond what structured outputs express well, so the prompt asks for a
+  // bare JSON array and Zod is the gate. Medium effort: the exercises have to
+  // be grammatically right, which is worth a little thinking.
+  try {
+    const raw = await claudeJson({ prompt, effort: "medium" })
+    const parsed = grammarQuestionsArraySchema.safeParse(raw)
+    if (parsed.success) {
       exercises = parsed.data as GrammarQuestion[]
-      usedModel = modelName
-      break
-    } catch (err) {
-      lastError = err instanceof Error ? err.message : String(err)
-      console.error(`[grammar] ${modelName} failed:`, lastError)
+    } else {
+      lastError = `Respuesta inválida de ${usedModel}`
     }
+  } catch (err) {
+    if (err instanceof ClaudeError && err.code === "KEY_MISSING") {
+      console.error("[grammar] ANTHROPIC_API_KEY is not set")
+      return { generated: 0, inserted: 0, error: "API key no configurada" }
+    }
+    lastError = err instanceof Error ? err.message : String(err)
+    console.error(`[grammar] ${usedModel} failed:`, lastError)
   }
 
   if (!exercises?.length) return { generated: 0, inserted: 0, error: lastError }
@@ -117,7 +100,7 @@ export async function adminGenerateGrammarExercises(
     p_chapter_id: chapterId,
     p_items: toPoolItems(exercises).slice(0, 16),
     p_source: "admin",
-    p_model: usedModel ?? null,
+    p_model: usedModel,
   })
   if (error) {
     console.error("[grammar] pool insert failed:", error.message)

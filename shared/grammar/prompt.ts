@@ -1,17 +1,10 @@
-// The one Gemini prompt for grammar-exercise generation.
+// The one prompt for grammar-exercise generation (sent to Claude, see shared/ai/claude.ts).
 //
 // Lifted out of scripts/build-grammar-exercises.mjs so the offline bake, the
 // admin generator (web/src/actions/grammarPool.ts) and any future caller emit
 // the SAME exercises in the same shape. Editing the wording here changes all
 // of them at once — that is the point.
 import { fewShotPromptBlock } from './fewShotExamples'
-
-/** Cheapest first; callers walk the ladder on 429/5xx. Mirrors build-vocab.mjs. */
-export const GRAMMAR_MODELS = [
-  'gemini-2.5-flash-lite',
-  'gemini-2.5-flash',
-  'gemini-3-flash-preview',
-] as const
 
 /** One batch = 12, i.e. 3 per type. Also the RPC's practical ceiling (16). */
 export const EXERCISES_PER_GENERATION = 12
