@@ -33,18 +33,22 @@ function pickGreeting(name: string) {
 }
 
 export default async function DashboardPage() {
-  const user = await getCurrentUser()
+  // All five reads are independent (they share one cached auth check), so
+  // run them together instead of one Supabase round-trip after another.
+  const [user, profileResult, activityResult, streakResult, reviewStats] = await Promise.all([
+    getCurrentUser(),
+    getUserProfile(),
+    getUserActivityDates(),
+    getUserStreak(),
+    getReviewStats(),
+  ])
   if (!user) redirect("/login")
 
-  const profileResult = await getUserProfile()
   const profile = profileResult.data
   if (profile && !profile.onboarding_completed) redirect("/onboarding")
 
-  const activityResult = await getUserActivityDates()
   const activityDates = activityResult.data || []
-  const streakResult = await getUserStreak()
   const currentStreak = streakResult.streak || 0
-  const reviewStats = await getReviewStats()
 
   const displayName = user.user_metadata?.name || user.email?.split("@")[0] || "amigo"
   const greeting = pickGreeting(displayName)

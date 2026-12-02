@@ -1,6 +1,6 @@
 "use server"
 
-import { createClient } from "@/utils/supabase/server"
+import { createClient, getAuthUser } from "@/utils/supabase/server"
 import { redirect } from "next/navigation"
 import { headers } from "next/headers"
 
@@ -37,8 +37,7 @@ export async function signOut() {
 }
 
 export async function getCurrentUser() {
-    const supabase = await createClient()
-    const { data: { user }, error } = await supabase.auth.getUser()
+    const { data: { user }, error } = await getAuthUser()
 
     if (error || !user) {
         return null

@@ -1,6 +1,6 @@
 "use server"
 
-import { createClient } from "@/utils/supabase/server"
+import { createClient, getAuthUser } from "@/utils/supabase/server"
 import { getPostHogServer } from "@/lib/posthog-server"
 import {
   ACHIEVEMENTS,
@@ -49,7 +49,7 @@ export type TriggerContext =
 
 export async function getUserAchievements(): Promise<EarnedAchievement[]> {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getAuthUser()
   if (!user) return []
 
   const { data, error } = await supabase
@@ -81,7 +81,7 @@ export async function unlockAchievement(id: string): Promise<UnlockResult> {
 
   try {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getAuthUser()
     if (!user) return { unlocked: false, achievement }
 
     const { error } = await supabase
@@ -131,7 +131,7 @@ export async function checkAchievements(
 ): Promise<Achievement[]> {
   try {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getAuthUser()
     if (!user) return []
 
     const idsToUnlock: AchievementId[] = []

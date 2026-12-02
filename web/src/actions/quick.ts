@@ -1,7 +1,7 @@
 "use server"
 
 import { createHash, randomBytes } from "node:crypto"
-import { createClient } from "@/utils/supabase/server"
+import { createClient, getAuthUser } from "@/utils/supabase/server"
 import { normalizeQuickInput, quickTranslate, type QuickWord } from "@/lib/quickTranslate"
 
 // Quick translate for signed-in users (the /quick page) and management of the
@@ -13,7 +13,7 @@ export async function translateQuick(
     text: string,
 ): Promise<{ word?: QuickWord; exists?: boolean; error?: string; needsLogin?: boolean }> {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getAuthUser()
     if (!user) return { error: "Inicia sesión primero.", needsLogin: true }
 
     const input = normalizeQuickInput(text)
@@ -50,7 +50,7 @@ export async function listQuickTokens(): Promise<QuickToken[]> {
 /** Creates a token and returns it in plain text. This is the only time it is visible. */
 export async function createQuickToken(name: string): Promise<{ token?: string; error?: string }> {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getAuthUser()
     if (!user) return { error: "Inicia sesión primero." }
 
     const token = `qp_${randomBytes(32).toString("base64url")}`

@@ -1,6 +1,6 @@
 'use server'
 
-import { createClient } from "@/utils/supabase/server"
+import { createClient, getAuthUser } from "@/utils/supabase/server"
 import { userVocabularySchema } from "@/types/schemas"
 import { revalidatePath } from "next/cache"
 import { checkAchievements } from "@/actions/achievements"
@@ -8,7 +8,7 @@ import { checkAchievements } from "@/actions/achievements"
 export async function getUserVocabulary() {
     const supabase = await createClient()
 
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getAuthUser()
     if (!user) {
         return []
     }
@@ -41,7 +41,7 @@ export async function addVocabulary(formData: unknown, source: 'manual' | 'ai_ge
     const supabase = await createClient()
 
     // Get current user
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getAuthUser()
     if (!user) {
         return { error: "Unauthorized" }
     }
@@ -94,7 +94,7 @@ export async function updateVocabulary(id: string, formData: unknown) {
 
     const supabase = await createClient()
 
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getAuthUser()
     if (!user) {
         return { error: "Unauthorized" }
     }
@@ -120,7 +120,7 @@ export async function updateVocabulary(id: string, formData: unknown) {
 export async function deleteVocabulary(id: string) {
     const supabase = await createClient()
 
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getAuthUser()
     if (!user) {
         return { error: "Unauthorized" }
     }
@@ -147,7 +147,7 @@ export async function deleteMultipleVocabulary(ids: string[]) {
 
     const supabase = await createClient()
 
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getAuthUser()
     if (!user) {
         return { error: "Unauthorized" }
     }

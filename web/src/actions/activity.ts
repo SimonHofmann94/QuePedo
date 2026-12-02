@@ -1,11 +1,12 @@
 "use server"
 
-import { createClient } from "@/utils/supabase/server"
+import { revalidatePath } from "next/cache"
+import { createClient, getAuthUser } from "@/utils/supabase/server"
 import { checkAchievements } from "@/actions/achievements"
 
 export async function getUserActivityDates() {
     const supabase = await createClient()
-    const user = (await supabase.auth.getUser()).data.user
+    const user = (await getAuthUser()).data.user
 
     if (!user) {
         return { data: [] }
@@ -27,7 +28,7 @@ export async function getUserActivityDates() {
 
 export async function getUserStreak() {
     const supabase = await createClient()
-    const user = (await supabase.auth.getUser()).data.user
+    const user = (await getAuthUser()).data.user
 
     if (!user) {
         return { streak: 0 }
@@ -54,7 +55,7 @@ export async function getUserStreak() {
  */
 export async function recordActivity() {
     const supabase = await createClient()
-    const user = (await supabase.auth.getUser()).data.user
+    const user = (await getAuthUser()).data.user
 
     if (!user) {
         return { recorded: false, streak: 0 }
@@ -75,6 +76,10 @@ export async function recordActivity() {
     } catch (err) {
         console.error('[activity] achievement check failed:', err)
     }
+
+    // First activity of the day moved the streak: refresh the dashboard's
+    // cached copy in the client router (see staleTimes in next.config.ts).
+    revalidatePath("/dashboard")
 
     return { recorded: true, streak: streakValue }
 }

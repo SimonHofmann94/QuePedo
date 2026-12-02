@@ -3,6 +3,7 @@ import { BottomNav } from "@/components/layout/BottomNav"
 import { MobileHeader } from "@/components/layout/MobileHeader"
 import { KonstaShell } from "@/components/layout/KonstaShell"
 import { PostHogProvider } from "@/components/PostHogProvider"
+import { LocaleCookieSync } from "@/components/LocaleCookieSync"
 import { SubscriptionProvider } from "@/contexts/SubscriptionProvider"
 import { getUserAccess } from "@/lib/premium"
 
@@ -17,6 +18,7 @@ export default async function MainLayout({
 
     return (
         <PostHogProvider>
+            <LocaleCookieSync />
             <SubscriptionProvider initialIsPremium={initialIsPremium}>
                 <KonstaShell>
                     <div className="flex min-h-dvh flex-col bg-[var(--surface-bg)] md:flex-row">

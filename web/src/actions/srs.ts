@@ -1,6 +1,6 @@
 "use server"
 
-import { createClient } from "@/utils/supabase/server"
+import { createClient, getAuthUser } from "@/utils/supabase/server"
 import { nextReview, initialSM2State, type Quality } from "@chingon/shared"
 import type { UserVocabulary } from "@/types/schemas"
 import { recordActivity } from "@/actions/activity"
@@ -19,7 +19,7 @@ export async function recordReview(
     }
 
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getAuthUser()
     if (!user) return { error: "Unauthorized" }
 
     // Read existing progress row (if any) to seed SM-2 state.
@@ -80,7 +80,7 @@ export async function getDueWords(
 ): Promise<UserVocabulary[]> {
     void level // currently unused — user_vocabulary has no `level` column.
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getAuthUser()
     if (!user) return []
 
     // Pull the user's vocab + their progress row (if any) via embed.
@@ -141,7 +141,7 @@ export async function getReviewStats(): Promise<{
     mastered: number
 }> {
     const supabase = await createClient()
-    const { data: { user } } = await supabase.auth.getUser()
+    const { data: { user } } = await getAuthUser()
     if (!user) return { due_now: 0, due_today: 0, learned: 0, mastered: 0 }
 
     const now = new Date()

@@ -1,4 +1,5 @@
-import { createClient } from "@/utils/supabase/server"
+import { cache } from "react"
+import { createClient, getAuthUser } from "@/utils/supabase/server"
 
 /**
  * Server-side check: is the current user allowed to access premium content?
@@ -14,10 +15,12 @@ export async function isUserPremium(): Promise<boolean> {
  * One round-trip for everything a layout needs to know about the caller.
  * `isAdmin` only drives UI (the admin nav link) — every admin route and RPC
  * re-checks server-side, so a wrong value here can't grant access.
+ * Wrapped in cache(): the (main) layout and premium-gated pages both ask
+ * during the same render and now share one profile read.
  */
-export async function getUserAccess(): Promise<{ isPremium: boolean; isAdmin: boolean }> {
+export const getUserAccess = cache(async (): Promise<{ isPremium: boolean; isAdmin: boolean }> => {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getAuthUser()
   if (!user) return { isPremium: false, isAdmin: false }
 
   const { data } = await supabase
@@ -29,7 +32,7 @@ export async function getUserAccess(): Promise<{ isPremium: boolean; isAdmin: bo
   if (!data) return { isPremium: false, isAdmin: false }
   const isAdmin = data.is_admin === true
   return { isPremium: isAdmin || data.subscription_tier === "premium", isAdmin }
-}
+})
 
 export const FREE_GRAMMAR_LEVELS = new Set(["a1", "a2"])
 

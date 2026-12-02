@@ -1,6 +1,7 @@
 "use server"
 
-import { createClient } from "@/utils/supabase/server"
+import { revalidatePath } from "next/cache"
+import { createClient, getAuthUser } from "@/utils/supabase/server"
 import { recordActivity } from "@/actions/activity"
 import { checkAchievements } from "@/actions/achievements"
 import {
@@ -21,7 +22,7 @@ import {
  */
 export async function getGameWords(): Promise<UserWordInput[]> {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getAuthUser()
   if (!user) return []
 
   const { data, error } = await supabase
@@ -60,7 +61,7 @@ export async function submitGameResult(payload: unknown): Promise<SubmitGameOutc
   }
 
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getAuthUser()
   if (!user) {
     return { saved: false, score: result.score, tacosEarned: 0, newBest: false, error: "Unauthorized" }
   }
@@ -125,6 +126,11 @@ export async function submitGameResult(payload: unknown): Promise<SubmitGameOutc
     console.error("[games] achievement check failed:", err)
   }
 
+  // Tacos, bests and streak changed: drop the client router cache so the
+  // dashboard and games hub don't show their cached (staleTimes) copies.
+  revalidatePath("/dashboard")
+  revalidatePath("/games")
+
   return {
     saved: true,
     score: result.score,
@@ -135,7 +141,7 @@ export async function submitGameResult(payload: unknown): Promise<SubmitGameOutc
 
 export async function getPersonalBests(): Promise<Record<GameId, number | null>> {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getAuthUser()
   // Derived from GAME_IDS so a new game can never be forgotten here. The old
   // hand-written literal was `as`-cast, which is why TS never caught a gap.
   const bests = Object.fromEntries(GAME_IDS.map((id) => [id, null])) as Record<GameId, number | null>
@@ -150,7 +156,7 @@ export async function getPersonalBests(): Promise<Record<GameId, number | null>>
 /** Spend one taco on a Construye hint via the existing consume_taco RPC. */
 export async function spendHintTaco(): Promise<{ ok: boolean }> {
   const supabase = await createClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const { data: { user } } = await getAuthUser()
   if (!user) return { ok: false }
 
   const { data, error } = await supabase.rpc("consume_taco", { p_user_id: user.id })
