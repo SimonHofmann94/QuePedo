@@ -45,25 +45,48 @@ export type QuickWord = z.infer<typeof quickWordSchema>
 
 function buildQuickPrompt(input: string): string {
     return `You are the quick-translate feature of a Mexican-Spanish learning app.
+The result is saved as ONE flashcard, so keep every field short and clean.
 
 The learner typed: """${input}"""
 
 It is a German, English or Spanish word or short phrase. Detect the language,
-then return ONE vocabulary entry for the SPANISH side, in Mexican Spanish usage:
-- source_language: "de", "en" or "es" (the language of the input)
-- term: the Spanish word or phrase. If the input is already Spanish, its
-  dictionary form. Nouns carry their article ("el camión"). Prefer the word a
-  Mexican would actually use (e.g. "el camión" for bus, "la alberca" for pool).
-- translations: lists of meanings, most common first. "de" and "en" are
-  translations; "es" is a short Spanish definition, NOT the term itself.
-  Several entries only when the Spanish term genuinely has distinct senses;
-  German nouns carry der/die/das.
-- context_sentence: one natural, simple Mexican-Spanish sentence using the term.
+then return ONE vocabulary entry for the SPANISH side, in Mexican usage.
+
+- source_language: "de", "en" or "es" (the language of the input).
+- term: exactly ONE Spanish word or fixed expression, the one a Mexican would
+  use (e.g. "el camión" for Bus, "la alberca" for Schwimmbad). Dictionary form;
+  nouns carry their article. No alternatives, no slashes, no parentheses, no
+  explanation. If the input is Spanish, use it (in dictionary form).
+- translations.de / translations.en: the meaning in German / English as a list
+  of 1 to 3 SHORT entries (1-4 words each), most common first. Usually ONE
+  entry. Add a second or third only when the Spanish term has a genuinely
+  different sense, never for near-synonyms. German nouns carry der/die/das.
+  No explanations or examples inside the entries.
+- translations.es: exactly ONE short Spanish definition (max. 8 words), not the
+  term itself.
+- context_sentence: one short, natural Mexican-Spanish sentence (max. 12 words).
 - difficulty_rating: integer 1-5 (1 = A1, 5 = C1+).
-- tags: 1-3 short English topic tags.
-- synonyms: Spanish synonyms, empty list if none.
-- note: one short German sentence on usage, register or a regional difference
-  (e.g. "In Spanien sagt man eher 'el autobús'."). Empty string if nothing useful.`
+- tags: 1-2 short English topic tags, lowercase.
+- synonyms: 0-3 Spanish synonyms, empty list if none.
+- note: at most one short German sentence on usage or a regional difference
+  (e.g. "In Spanien sagt man eher el autobús."). Empty string if nothing useful.`
+}
+
+/** The model is told the limits; this enforces them so a card never overflows. */
+function tidy(word: QuickWord): QuickWord {
+    const clean = (xs: string[], max: number) =>
+        [...new Set(xs.map((x) => x.trim()).filter(Boolean))].slice(0, max)
+    return {
+        ...word,
+        term: word.term.trim(),
+        translations: {
+            de: clean(word.translations.de, 3),
+            en: clean(word.translations.en, 3),
+            es: clean(word.translations.es, 1),
+        },
+        tags: clean(word.tags, 2),
+        synonyms: clean(word.synonyms, 3),
+    }
 }
 
 /** Translate one input. Throws on AI or validation failure. */
@@ -75,7 +98,7 @@ export async function quickTranslate(input: string): Promise<QuickWord> {
         effort: "low",
         maxTokens: 4000,
     })
-    return quickWordSchema.parse(raw)
+    return tidy(quickWordSchema.parse(raw))
 }
 
 /** Clean user input; null when empty or too long. */
