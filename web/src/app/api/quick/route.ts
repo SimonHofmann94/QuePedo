@@ -41,13 +41,37 @@ function tokenHash(req: Request): string | null {
     return createHash("sha256").update(token).digest("hex")
 }
 
+// The Shortcuts editor makes it easy to build the save call in slightly
+// different shapes. Accept all the ones it produces:
+//   { "text": …, "save": {word} }                    (intended)
+//   { "Text": …, "Save": … }                         (capitalised keys)
+//   { "save": "{…json…}" }                           (dictionary put in a Text field)
+//   { "save": { "save": {word}, "text": … } }        (both fields nested in one dictionary)
+function normalizeBody(raw: unknown): Record<string, unknown> {
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("not an object")
+    const lower = (o: object) =>
+        Object.fromEntries(Object.entries(o).map(([k, v]) => [k.toLowerCase(), v]))
+    const body = lower(raw)
+    if (typeof body.save === "string") {
+        body.save = JSON.parse(body.save)
+    }
+    if (body.save && typeof body.save === "object" && !Array.isArray(body.save)) {
+        const inner = lower(body.save)
+        if (inner.save !== undefined) {
+            body.text ??= inner.text
+            body.save = typeof inner.save === "string" ? JSON.parse(inner.save) : inner.save
+        }
+    }
+    return body
+}
+
 export async function POST(req: Request) {
     const hash = tokenHash(req)
     if (!hash) return fail(401, "¡Ay, no! Falta el token. Revisa tu Kurzbefehl.")
 
     let body: Record<string, unknown>
     try {
-        body = await req.json()
+        body = normalizeBody(await req.json())
     } catch {
         return fail(400, "¡Ay, no! Petición inválida.")
     }
