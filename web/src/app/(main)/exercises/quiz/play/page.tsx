@@ -197,7 +197,7 @@ export default function QuizPlayPage() {
   if (!settings || words.length === 0) return null
 
   return (
-    <div className="mx-auto w-full max-w-lg p-6">
+    <div className="mx-auto w-full max-w-lg px-5 pt-[max(1rem,env(safe-area-inset-top))] pb-6 md:p-6">
       {/* Header */}
       <div className="mb-5 flex items-center justify-between">
         <button
@@ -237,12 +237,12 @@ export default function QuizPlayPage() {
           swiperRef.current = s
         }}
         onSlideChange={(s) => setCurrentIndex(s.activeIndex)}
-        className="quiz-swiper"
-        style={{ width: "100%", height: 320 }}
+        // Shorter card on phones so the word stays visible above the keyboard.
+        className="quiz-swiper h-[220px] w-full md:h-[320px]"
       >
         {words.map((w) => (
           <SwiperSlide key={w.id}>
-            <div className="flex h-full w-full flex-col items-center justify-center rounded-[24px] border border-ink-100 bg-white p-7 text-center shadow-md">
+            <div className="flex h-full w-full flex-col items-center justify-center overflow-hidden rounded-[24px] border border-ink-100 bg-white p-5 text-center shadow-md md:p-7">
               <div className="font-display text-3xl font-extrabold tracking-tight text-ink-800 md:text-4xl">
                 {settings.quizType === "term_to_translation"
                   ? w.term
