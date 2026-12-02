@@ -8,8 +8,10 @@
 //                                        is already saved, and a display string.
 //   POST { "save": <word>, "text": … } → save a word the user confirmed. <word>
 //                                        is the object the translate call returned.
+//   POST { "text": "Bus", "add": true } → translate AND save in one go (the
+//                                        "add to my vocabulary" Shortcut).
 //
-// Nothing is saved without an explicit save call.
+// Plain translate never saves; saving needs either `save` or `add`.
 import { createHash } from "node:crypto"
 import { NextResponse } from "next/server"
 import { createClient } from "@supabase/supabase-js"
@@ -127,6 +129,34 @@ export async function POST(req: Request) {
             return fail(503, "¡Ay, no! La IA no está configurada.")
         }
         return fail(502, "¡Ay, no! La IA no respondió. Intenta otra vez.")
+    }
+
+    // ---- add: translate + save in one call ---------------------------------
+    if (body.add === true || body.add === "true") {
+        const { data: status, error } = await supabase.rpc("quick_add_vocabulary", {
+            p_token_hash: hash,
+            p_term: word.term,
+            p_translations: word.translations,
+            p_context_sentence: word.context_sentence ?? null,
+            p_difficulty_rating: word.difficulty_rating,
+            p_tags: word.tags,
+            p_synonyms: word.synonyms,
+            p_input: input,
+        })
+        if (error) {
+            console.error("[quick] add failed:", error.message)
+            return fail(500, "¡Ay, no! No se pudo guardar.")
+        }
+        if (status === "unauthorized") return fail(401, "¡Ay, no! Token inválido o revocado.")
+        const head = status === "exists"
+            ? `„${word.term}“ ist schon in deinen Vokabeln.`
+            : `¡Órale! „${word.term}“ gespeichert.`
+        return NextResponse.json({
+            ...word,
+            status,
+            exists: status === "exists",
+            display: `${head}\n🇩🇪 ${word.translations.de.join(" · ")}`,
+        })
     }
 
     const { data: exists } = await supabase.rpc("quick_term_exists", { p_token_hash: hash, p_term: word.term })

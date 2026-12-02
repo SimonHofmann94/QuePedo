@@ -37,12 +37,26 @@ Name: **Chingón**. In den Details „Im Share-Sheet anzeigen“ aktivieren, Typ
 - „Hey Siri, Chingón“ → Wort sagen.
 - Action-Button oder Rückseite doppelt tippen (Einstellungen → Bedienungshilfen → Tippen → Auf Rückseite tippen) → Chingón.
 
+## C. Zweiter Kurzbefehl: direkt in die Vokabeln
+
+Übersetzt und speichert in einem Schritt, ohne Rückfrage. Gut für Wörter, die du sicher lernen willst.
+
+| # | Aktion | Einstellung |
+|---|--------|-------------|
+| 1 | **Nach Eingabe fragen** (Ask for Input) | Frage: „Welches Wort speichern?“ · Standardantwort: *Kurzbefehleingabe* |
+| 2 | **Inhalte von URL abrufen** (Get Contents of URL) | gleiche URL, POST, gleicher `Authorization`-Header · JSON-Felder: `text` (Text) = *Angefragte Eingabe*, `add` (Boolean) = **true** |
+| 3 | **Wörterbuchwert abrufen** (Get Dictionary Value) | `display` in *Inhalte von URL* |
+| 4 | **Mitteilung anzeigen** (Show Notification) | *Wörterbuchwert* |
+
+Ergebnis: „¡Órale! „el camión“ gespeichert.“ plus die deutsche Bedeutung, oder der Hinweis, dass das Wort schon da ist.
+
 ## API
 
 `POST /api/quick` mit `Authorization: Bearer <token>`
 
 - `{ "text": "Bus" }` → `{ term, translations{de,en,es}, context_sentence, difficulty_rating, tags, synonyms, note, source_language, exists, display }`
 - `{ "save": <Antwort von oben>, "text": "Bus" }` → `{ status: "added" | "exists", display }`
+- `{ "text": "Bus", "add": true }` → übersetzt und speichert in einem Aufruf, Antwort wie oben plus `status`
 
 Fehler kommen als `{ error, display }` mit 400 / 401 / 429 / 5xx. Limit: 200 Übersetzungen pro Token und Tag.
 Tokens lassen sich im Profil jederzeit widerrufen. In der DB liegt nur ihr SHA-256-Hash (Migration 029).
