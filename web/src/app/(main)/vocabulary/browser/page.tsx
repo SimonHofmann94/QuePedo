@@ -126,7 +126,7 @@ export default function VocabularyBrowserPage() {
 
         {/* Search + filter */}
         <div className="flex flex-wrap gap-3">
-          <div className="relative min-w-[280px] flex-1">
+          <div className="relative w-full flex-1 sm:w-auto sm:min-w-[280px]">
             <SearchIcon
               size={18}
               className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400"

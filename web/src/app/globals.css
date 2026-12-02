@@ -283,6 +283,20 @@
     font-family: var(--font-body-stack);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    /* App feel on phones: no rubber-band bounce of the whole page, no
+       sideways drag from a stray wide child, no grey tap flash. `clip`
+       (not `hidden`) keeps position: sticky working. */
+    overscroll-behavior: none;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+  }
+  /* iOS Safari zooms into any focused field under 16px and leaves the page
+     zoomed and draggable. Keep form fields at 16px on touch devices. */
+  @media (pointer: coarse) {
+    input, textarea, select {
+      font-size: max(16px, 1em) !important;
+    }
   }
   ::selection {
     background: var(--chili-200);

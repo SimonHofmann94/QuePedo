@@ -16,9 +16,9 @@ export default async function MainLayout({
     return (
         <PostHogProvider>
             <SubscriptionProvider initialIsPremium={initialIsPremium}>
-                <div className="flex min-h-screen flex-col bg-[var(--surface-bg)] md:flex-row">
+                <div className="flex min-h-dvh flex-col bg-[var(--surface-bg)] md:flex-row">
                     <Sidebar isAdmin={isAdmin} />
-                    <main className="flex-1 pb-20 md:pb-0">{children}</main>
+                    <main className="min-w-0 flex-1 pb-[calc(5.5rem+env(safe-area-inset-bottom))] md:pb-0">{children}</main>
                     <BottomNav />
                 </div>
             </SubscriptionProvider>
