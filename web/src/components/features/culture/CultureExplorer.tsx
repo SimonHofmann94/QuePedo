@@ -7,6 +7,7 @@ import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import type { FlatImage } from "@/components/features/culture/CultureImage"
+import { FAMILY } from "@/components/features/culture/map/families"
 
 /** One country, fully localized on the server. */
 export interface CultureCard {
@@ -22,6 +23,9 @@ export interface CultureCard {
   /** First slang entry. Only shown on countries without a photo yet. */
   teaser: { term: string; meaning: string } | null
 }
+
+/** Hand-pinned look: each polaroid hangs a little crooked, never twice the same in a row. */
+const TILTS = [-3, 2, -1.5, 2.5, -2, 1, 3, -2.5, 1.5, -1]
 
 /**
  * Wikimedia thumbnails are addressable by width, and 250/500 are on the
@@ -133,52 +137,75 @@ export function CultureExplorer({ countries, map }: { countries: CultureCard[]; 
         </div>
       </div>
 
-      <div className="mt-6 grid gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-        {countries.map((c) => (
-          <Link
-            key={c.id}
-            href={`/culture/${c.id}`}
-            className="reveal group overflow-hidden rounded-[16px] border border-ink-100 bg-white shadow-sm transition-[transform,box-shadow] hover:-translate-y-0.5 hover:shadow-[0_5px_0_0_var(--cielo-300)]"
-          >
-            {c.hero ? (
-              <div className="relative aspect-[3/2] w-full overflow-hidden bg-masa-100">
-                <Image
-                  src={atWidth(c.hero.url, 500)}
-                  alt={c.hero.alt}
-                  fill
-                  sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
-                />
+      {/* Pinnwand: every country as a polaroid pinned to a cork board */}
+      <div
+        className="mt-8 rounded-[24px] border-[6px] border-masa-600 p-4 shadow-[inset_0_2px_8px_rgba(26,25,21,0.35),0_5px_0_0_var(--ink-700)] sm:p-6"
+        style={{
+          // cork: masa base speckled with darker and lighter grains
+          backgroundColor: "var(--masa-400)",
+          backgroundImage:
+            "radial-gradient(color-mix(in srgb, var(--masa-600) 55%, transparent) 1px, transparent 1.4px), radial-gradient(color-mix(in srgb, var(--masa-50) 45%, transparent) 1px, transparent 1.4px)",
+          backgroundSize: "9px 9px, 13px 13px",
+          backgroundPosition: "0 0, 4px 6px",
+        }}
+      >
+        <div className="grid grid-cols-2 gap-x-4 gap-y-7 pt-2 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4">
+          {countries.map((c, i) => {
+            const fam = FAMILY[c.id] ?? "chili"
+            const tilt = TILTS[i % TILTS.length]
+            return (
+              <Link key={c.id} href={`/culture/${c.id}`} className="reveal group block">
                 <div
-                  className="absolute inset-0 bg-gradient-to-t from-ink-900/70 to-transparent"
-                  aria-hidden
-                />
-                <div className="absolute inset-x-0 bottom-0 flex items-baseline gap-2 p-3.5">
-                  <span className="text-[22px] leading-none">{c.flag}</span>
-                  <span className="font-marker text-[19px] leading-none text-white">{c.name}</span>
-                </div>
-              </div>
-            ) : null}
-            <div className="p-4">
-              {c.hero ? null : (
-                <>
-                  <div className="text-[32px]">{c.flag}</div>
-                  <div className="mt-1.5 font-display text-sm font-bold text-ink-700">{c.name}</div>
-                </>
-              )}
-              {c.tagline ? (
-                <div className="line-clamp-2 text-[13px] leading-snug text-ink-500">{c.tagline}</div>
-              ) : c.teaser ? (
-                <>
-                  <div className="mt-2 font-display text-lg font-bold tracking-tight text-ink-800">
-                    «{c.teaser.term}»
+                  className="relative bg-white p-2 pb-0 shadow-[0_8px_14px_-4px_rgba(26,25,21,0.45)] transition-transform duration-200 group-hover:z-10 group-hover:scale-[1.04] group-hover:!rotate-0 group-active:scale-[0.98] sm:p-2.5 sm:pb-0"
+                  style={{ rotate: `${tilt}deg` }}
+                >
+                  {/* push pin */}
+                  <span
+                    aria-hidden
+                    className="absolute -top-2.5 left-1/2 z-10 h-5 w-5 -translate-x-1/2 rounded-full border-2 border-ink-700 shadow-[0_3px_0_0_var(--ink-700)]"
+                    style={{
+                      background: `radial-gradient(circle at 35% 35%, white 0 2px, var(--${fam}-400) 3px)`,
+                    }}
+                  />
+                  <div className="relative aspect-square w-full overflow-hidden bg-masa-100">
+                    {c.hero ? (
+                      <Image
+                        src={atWidth(c.hero.url, 500)}
+                        alt={c.hero.alt}
+                        fill
+                        sizes="(min-width: 1024px) 22vw, (min-width: 640px) 30vw, 45vw"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <div
+                        className="flex h-full flex-col items-center justify-center gap-1.5 p-3 text-center"
+                        style={{ backgroundColor: `var(--${fam}-100)` }}
+                      >
+                        <span className="text-[44px] leading-none">{c.flag}</span>
+                        {c.teaser ? (
+                          <span className="font-display text-sm font-bold leading-tight text-ink-700">
+                            «{c.teaser.term}»
+                          </span>
+                        ) : null}
+                      </div>
+                    )}
                   </div>
-                  <div className="mt-0.5 line-clamp-2 text-xs text-ink-500">{c.teaser.meaning}</div>
-                </>
-              ) : null}
-            </div>
-          </Link>
-        ))}
+                  <div className="px-0.5 pb-3 pt-2.5">
+                    <div className="flex items-start gap-1.5">
+                      <span className="text-sm leading-[1.3] sm:text-base">{c.flag}</span>
+                      <span className="min-w-0 break-words [hyphens:auto] font-marker text-[15px] leading-tight text-ink-800 sm:text-[17px]">{c.name}</span>
+                    </div>
+                    {c.tagline ? (
+                      <div className="mt-1 line-clamp-2 text-[11px] leading-snug text-ink-500 sm:text-xs">{c.tagline}</div>
+                    ) : c.teaser ? (
+                      <div className="mt-1 line-clamp-2 text-[11px] leading-snug text-ink-500 sm:text-xs">{c.teaser.meaning}</div>
+                    ) : null}
+                  </div>
+                </div>
+              </Link>
+            )
+          })}
+        </div>
       </div>
     </>
   )

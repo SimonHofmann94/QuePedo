@@ -17,6 +17,7 @@ import {
   Sun,
   Whale,
 } from "./illustrations"
+import { FAMILY } from "./families"
 
 export interface MapCountry {
   /** Lowercase ISO-2 id. */
@@ -24,16 +25,6 @@ export interface MapCountry {
   flag: string
   /** Spanish name — the label on the map. */
   nameEs: string
-}
-
-type Family = "chili" | "rosa" | "jade" | "cielo" | "maiz" | "jacaranda"
-
-// Neighbours never share a family, so every border reads.
-const FAMILY: Record<string, Family> = {
-  mx: "chili", gt: "jade", sv: "cielo", hn: "maiz", ni: "jacaranda", cr: "rosa",
-  pa: "maiz", cu: "cielo", do: "rosa", pr: "jade", co: "maiz", ve: "rosa",
-  ec: "jacaranda", pe: "chili", bo: "jade", cl: "cielo", ar: "jacaranda",
-  py: "maiz", uy: "rosa", es: "chili", gq: "jade",
 }
 
 // Where each flag pin sits. Big countries get it on their centroid; the
