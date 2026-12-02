@@ -18,6 +18,8 @@ export const en = {
     games: "Games",
     culture: "Culture",
     profile: "Profile",
+    more: "More",
+    quick: "Quick translate",
   },
   common: {
     settings: "Settings",

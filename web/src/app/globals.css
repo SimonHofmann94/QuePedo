@@ -1,5 +1,17 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+/* Konsta UI (iOS theme) for the phone app chrome. Imported before our own
+   @theme so the ¡Qué Pedo! tokens win where names overlap (--color-primary). */
+@import "konsta/react/theme.css";
+
+@theme {
+  --color-brand-primary: #ef5a1c; /* chili-500: tints Konsta's active states */
+}
+
+/* Konsta's .k-ios sets the SF system font; keep Plus Jakarta Sans. */
+.k-ios.k-chingon {
+  font-family: var(--font-body-stack);
+}
 
 /* ──────────────────────────────────────────────────────────────────
    ¡Qué Pedo! Design System — Tokens (mirrors shared/design/tokens.ts)

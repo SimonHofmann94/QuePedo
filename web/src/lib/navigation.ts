@@ -29,3 +29,20 @@ export const navigationItems: NavigationItem[] = [
     { titleKey: "culture", href: "/culture", icon: Globe },
     { titleKey: "profile", href: "/profile", icon: User },
 ]
+
+// Phone tab bar: four primary destinations plus a "Mehr" sheet. Seven tabs
+// with 9px labels didn't fit an iPhone, so the rest moves into the sheet.
+const byKey = (key: NavKey) => navigationItems.find((i) => i.titleKey === key)!
+
+export const mobileTabItems: NavigationItem[] = (
+    ["dashboard", "vocabulary", "exercises", "games"] as const
+).map(byKey)
+
+export const mobileMoreItems: NavigationItem[] = (
+    ["grammar", "culture", "profile"] as const
+).map(byKey)
+
+/** Active for the route itself and anything nested under it. */
+export function isNavActive(pathname: string, href: string) {
+    return pathname === href || pathname.startsWith(`${href}/`)
+}

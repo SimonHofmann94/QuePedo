@@ -10,6 +10,8 @@ export const de: Messages = {
     games: "Spiele",
     culture: "Kultur",
     profile: "Profil",
+    more: "Mehr",
+    quick: "Schnell übersetzen",
   },
   common: {
     settings: "Einstellungen",
