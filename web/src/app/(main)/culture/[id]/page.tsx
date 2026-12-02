@@ -7,6 +7,7 @@ import { ct, type CultureImage as CultureImageData } from "@chingon/shared"
 import { getLocale } from "next-intl/server"
 import { getCountry } from "@/lib/culture"
 import { CountrySections } from "@/components/features/culture/CountrySections"
+import { CountryMap } from "@/components/features/culture/map/CountryMap"
 import { PhotoCredit, type FlatImage } from "@/components/features/culture/CultureImage"
 import { PapelPicado } from "@/components/ui/motifs"
 
@@ -104,7 +105,12 @@ export default async function CountryPage({
       <div className="px-6 pb-10 md:px-10">
         <div className="mx-auto max-w-5xl">
           <CountrySections
-            countryId={country.id}
+            sightsMap={
+              <CountryMap
+                countryId={country.id}
+                sights={country.sights.map((s) => ({ name: s.name, emoji: s.emoji, lat: s.lat, lng: s.lng }))}
+              />
+            }
             capital={country.capital}
             population={country.population}
             intro={ct(country.intro, locale)}

@@ -1,24 +1,24 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Badge } from "@/components/ui/badge"
 import { TalaveraTile } from "@/components/ui/motifs"
-import {
-  CountrySightsMap,
-  type SightPin,
-} from "@/components/features/culture/CountrySightsMap"
-import { CultureFigure, type FlatImage } from "@/components/features/culture/CultureImage"
+import { SelectableMap } from "@/components/features/culture/map/SelectableMap"
+import Image from "next/image"
+import { CultureFigure, PhotoCredit, type FlatImage } from "@/components/features/culture/CultureImage"
+import { Corkboard, Polaroid } from "@/components/features/culture/Pinboard"
 
 /** All strings are already localized on the server — components see plain text. */
 export interface CountrySectionsProps {
-  countryId: string
+  /** Server-rendered <CountryMap> for "Qué visitar". */
+  sightsMap: ReactNode
   capital: string
   population: string
   intro: string
   funFact: string
   slang: { term: string; meaning: string; example?: string }[]
   vocabulary: { es: string; translation: string; note?: string }[]
-  sights: (SightPin & { image?: FlatImage })[]
+  sights: { name: string; description: string; emoji: string; image?: FlatImage }[]
   food: { name: string; description: string; image?: FlatImage }[]
   festivals: { name: string; when: string; description: string; image?: FlatImage }[]
   etiquette: { title: string; text: string }[]
@@ -56,7 +56,7 @@ function SectionHead({
 }
 
 export function CountrySections({
-  countryId,
+  sightsMap,
   capital,
   population,
   intro,
@@ -207,28 +207,42 @@ export function CountrySections({
       {sights.length > 0 ? (
         <section id="visitar" className="scroll-mt-20 pt-12">
           <SectionHead eyebrow="Lugares" title="Qué visitar" tone="text-cielo-600" />
-          <div className="mt-4 h-[380px] overflow-hidden rounded-[24px] border border-cielo-200 bg-cielo-50 shadow-sm">
-            <CountrySightsMap countryId={countryId} sights={sights} />
-          </div>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {sights.map((s) => (
-              <article
-                key={s.name}
-                className="reveal overflow-hidden rounded-[16px] border border-cielo-200 bg-white pb-5 shadow-sm"
-              >
-                {s.image ? <CultureFigure image={s.image} /> : null}
-                <div className={`px-5 ${s.image ? "pt-3" : "pt-5"}`}>
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-[22px] leading-none">{s.emoji}</span>
-                    <h3 className="font-display text-[17px] font-bold leading-tight text-ink-800">
-                      {s.name}
-                    </h3>
-                  </div>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-500">{s.description}</p>
-                </div>
-              </article>
-            ))}
-          </div>
+          <SelectableMap className="mt-4 overflow-hidden rounded-[24px] border-2 border-ink-700 bg-cielo-100 shadow-[0_5px_0_0_var(--ink-700)] md:mx-auto md:max-w-xl">
+            {sightsMap}
+          </SelectableMap>
+          <Corkboard className="mt-8">
+            <div className="grid gap-x-6 gap-y-8 pt-2 sm:grid-cols-2 lg:grid-cols-3">
+              {sights.map((s, i) => (
+                <article key={s.name} className="reveal group">
+                  <Polaroid index={i} tilt={0.5}>
+                    {s.image ? (
+                      <div className="relative aspect-[4/3] w-full overflow-hidden bg-masa-100">
+                        <Image
+                          src={s.image.url}
+                          alt={s.image.alt}
+                          fill
+                          sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
+                          className="object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div className="flex aspect-[4/3] w-full items-center justify-center bg-cielo-100 text-[56px]">
+                        {s.emoji}
+                      </div>
+                    )}
+                    <div className="px-1.5 pb-4 pt-3">
+                      <div className="flex items-start gap-2">
+                        <span className="text-[20px] leading-[1.2]">{s.emoji}</span>
+                        <h3 className="font-marker text-[19px] leading-tight text-ink-800">{s.name}</h3>
+                      </div>
+                      <p className="mt-2 text-sm leading-relaxed text-ink-500">{s.description}</p>
+                      {s.image ? <PhotoCredit image={s.image} tone="light" className="mt-3 block" /> : null}
+                    </div>
+                  </Polaroid>
+                </article>
+              ))}
+            </div>
+          </Corkboard>
         </section>
       ) : null}
 
