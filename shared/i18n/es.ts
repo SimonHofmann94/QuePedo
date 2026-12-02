@@ -12,6 +12,8 @@ export const es: Messages = {
     games: "Juegos",
     culture: "Cultura",
     profile: "Perfil",
+    more: "Más",
+    quick: "Traductor rápido",
   },
   common: {
     settings: "Ajustes",

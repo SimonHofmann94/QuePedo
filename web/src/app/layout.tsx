@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Plus_Jakarta_Sans, Caprasimo, JetBrains_Mono } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { NextIntlClientProvider } from "next-intl";
@@ -42,6 +42,15 @@ export const metadata: Metadata = {
     title: "Chingón",
     statusBarStyle: "default",
   },
+};
+
+// viewport-fit=cover lets env(safe-area-inset-*) report the notch / home-bar
+// insets so fixed chrome (BottomNav) can pad around them on iPhone.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#fcf9f3",
 };
 
 export default async function RootLayout({
