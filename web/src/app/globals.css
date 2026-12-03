@@ -160,12 +160,16 @@
   --shadow-xl:  0 24px 48px -12px rgba(26,25,21,.18);
   --shadow-chunky:      0 5px 0 0 rgba(26,25,21,.12);
   --shadow-chunky-dark: 0 5px 0 0 rgba(26,25,21,.35);
+}
 
-  /* ── Fonts (font CSS vars set by next/font in layout.tsx) ── */
-  --font-display-stack: var(--font-display), "Recoleta", Georgia, serif;
-  --font-body-stack:    var(--font-body), "Inter", system-ui, sans-serif;
-  --font-marker-stack:  var(--font-marker), var(--font-display), Georgia, serif;
-  --font-mono-stack:    var(--font-mono), ui-monospace, monospace;
+/* Font stacks. A plain :root block, not @theme: Tailwind drops @theme variables
+   that no utility references by name, which left every font on the browser
+   default. The --font-<name> variables come from next/font on <html>. */
+:root {
+  --font-display-stack: var(--font-fraunces), "Recoleta", Georgia, serif;
+  --font-body-stack:    var(--font-jakarta), "Inter", system-ui, sans-serif;
+  --font-marker-stack:  var(--font-caprasimo), var(--font-fraunces), Georgia, serif;
+  --font-mono-stack:    var(--font-jetbrains), ui-monospace, monospace;
 }
 
 /* ──────────────────────────────────────────────────────────────────
