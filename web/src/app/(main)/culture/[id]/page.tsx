@@ -10,6 +10,7 @@ import { CountrySections } from "@/components/features/culture/CountrySections"
 import { CountryMap } from "@/components/features/culture/map/CountryMap"
 import { PhotoCredit, type FlatImage } from "@/components/features/culture/CultureImage"
 import { PapelPicado } from "@/components/ui/motifs"
+import { dishIllustration } from "@/components/features/culture/mesa/illustrations"
 
 /** Localize an image's alt text so client components only ever see strings. */
 function flatImage(img: CultureImageData | undefined, locale: string): FlatImage | undefined {
@@ -137,6 +138,7 @@ export default async function CountryPage({
               name: d.name,
               description: ct(d.description, locale),
               image: flatImage(d.image, locale),
+              illustration: dishIllustration(country.id, d.name),
             }))}
             festivals={(country.festivals ?? []).map((f) => ({
               name: f.name,

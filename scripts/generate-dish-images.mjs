@@ -1,7 +1,15 @@
 #!/usr/bin/env node
 // Generates the illustrated dishes for "A la mesa" with an image model.
 //
-// Run once per country (images are stored, nothing runs in the app):
+// Images are generated once and committed; nothing runs in the app.
+//
+// Final set (Recraft, cut out, trimmed, WebP in web/public/culture/food/<cc>/):
+//   RECRAFT_API_KEY=… node scripts/generate-dish-images.mjs --country all --final
+// Existing images are kept unless --force; --dish "<name>" redoes one dish.
+// Writes web/src/components/features/culture/mesa/dishes.generated.json, the
+// list of dishes that have an illustration (the table falls back without one).
+//
+// Comparing models (raw images, no cut-out):
 //   GEMINI_API_KEY=… RECRAFT_API_KEY=… node scripts/generate-dish-images.mjs --country mx --provider both --out /tmp/dishes
 //
 // Providers:
@@ -13,7 +21,8 @@
 // app palette) so the whole table looks like one set. Pass --ref <png> to
 // also show Nano Banana an approved image as a style reference.
 
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs"
+import { createRequire } from "node:module"
 import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 
@@ -22,41 +31,33 @@ const args = Object.fromEntries(
   process.argv.slice(2).reduce((acc, a, i, all) => (a.startsWith("--") ? [...acc, [a.slice(2), all[i + 1]]] : acc), []),
 )
 const country = args.country ?? "mx"
-const provider = args.provider ?? "both"
+const final = "final" in args
+const force = "force" in args
+const provider = final ? "recraft" : (args.provider ?? "both")
 const outDir = args.out ?? join(here, `../web/public/culture/food`)
+const MANIFEST = join(here, "../web/src/components/features/culture/mesa/dishes.generated.json")
 const only = args.dish // optional: one dish name
 
-// What each dish should look like from above. Short, visual, in English
-// (image models follow English best). Dishes without an entry fall back to
-// their name + the German description.
-const LOOKS = {
-  "el mole negro":
-    "a piece of turkey covered in glossy almost-black mole negro sauce, sprinkled with toasted sesame seeds, a scoop of white rice with peas and carrot on the side",
-  "los tacos al pastor":
-    "three small open corn tortilla tacos in a row, filled with red-orange marinated pork al pastor, small pineapple chunks, chopped white onion and cilantro, two lime wedges on the plate",
-  "el elote / los esquites":
-    "a grilled corn cob on a wooden stick lying diagonally, slathered with mayonnaise, crumbled white cotija cheese and red chili powder, a lime half beside it",
-  "el pozole":
-    "a deep terracotta clay bowl of red pozole broth with big white hominy kernels and pork, topped with shredded green lettuce, thin radish slices and dried oregano, lime wedge on the rim",
-  "el mezcal":
-    "a small clay copita cup of clear mezcal on a little clay tray, with two orange slices and a tiny dish of orange-red sal de gusano salt",
-}
+// What each dish should look like from above: short, visual, in English
+// (image models follow English best). Keyed "<country>/<dish name>".
+const LOOKS = JSON.parse(readFileSync(join(here, "dish-looks.json"), "utf8"))
 
+// Kept under ~650 characters: Recraft cuts prompts at 1000, and the dish
+// goes first so it is never the part that gets cut.
 const STYLE = [
-  "Top-down flat-lay illustration, seen exactly from above (90° overhead).",
-  "Served on a round white Talavera ceramic plate with a cobalt-blue painted rim pattern (use a clay bowl, cup or tray instead when the dish calls for it).",
-  "Style: bold flat vector illustration for a playful language-learning app — chunky simple shapes, confident dark ink outlines (#1a1915), no gradients except soft flat shading,",
-  "bright Mexican mercado palette: chili orange #ef5a1c, rosa #e91e7a, jade green #089a4f, maíz yellow #f5b81f, cielo blue #2563eb, warm cream #fcf9f3.",
-  "The plate is centered and fills about 90% of a square frame. Plain solid warm off-white background #fcf9f3, no table, no shadow on the background.",
-  "No text, no letters, no hands, no cutlery, no garnish outside the plate.",
+  "Top-down flat-lay illustration, seen exactly from above.",
+  "On a round white Talavera ceramic plate with a cobalt-blue painted rim (or a clay bowl, cup, board or tray when the dish calls for it).",
+  "Bold illustration for a playful app: simple shapes, dark ink outlines, bright Mexican mercado colours (chili orange, rosa pink, jade green, corn yellow, cobalt blue).",
+  "Centered, filling 90% of a square frame, on a plain solid off-white background. No table, no tablecloth, no shadow.",
+  "No text, no hands, no cutlery.",
 ].join(" ")
 
-function promptFor(food) {
-  const look = LOOKS[food.name] ?? `${food.name}: ${food.description?.de ?? food.description?.en ?? ""}`
-  return `${STYLE}\n\nThe dish: ${food.name} — ${look}.`
+function promptFor(cc, food) {
+  const look = LOOKS[`${cc}/${food.name}`] ?? (food.description?.en ?? "").slice(0, 300)
+  return `${food.name}: ${look}. ${STYLE}`
 }
 
-const slug = (s) =>
+export const slug = (s) =>
   s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
 
 // --- Gemini / Nano Banana --------------------------------------------------
@@ -132,28 +133,79 @@ async function recraft(prompt) {
   throw new Error(`Recraft returned no image: ${JSON.stringify(json).slice(0, 400)}`)
 }
 
+// --- Cut-out ----------------------------------------------------------------
+
+/** Recraft background removal, then trim to the dish and save a 512px WebP. */
+async function cutOut(bytes, file) {
+  const key = process.env.RECRAFT_API_KEY
+  const form = new FormData()
+  form.append("file", new Blob([bytes], { type: "image/webp" }), "dish.webp")
+  form.append("response_format", "b64_json")
+  const res = await fetch("https://external.api.recraft.ai/v1/images/removeBackground", {
+    method: "POST",
+    headers: { authorization: `Bearer ${key}` },
+    body: form,
+  })
+  if (!res.ok) throw new Error(`Recraft removeBackground: ${res.status} ${await res.text()}`)
+  const json = await res.json()
+  const b64 = json.image?.b64_json ?? json.data?.[0]?.b64_json
+  if (!b64) throw new Error(`removeBackground returned no image: ${JSON.stringify(json).slice(0, 300)}`)
+  const sharp = createRequire(import.meta.url)("sharp")
+  await sharp(Buffer.from(b64, "base64"))
+    .trim({ threshold: 1 })
+    .resize(512, 512, { fit: "inside" })
+    .webp({ quality: 80, alphaQuality: 90 })
+    .toFile(file)
+}
+
 // --- Run -------------------------------------------------------------------
 
-const content = JSON.parse(readFileSync(join(here, `../shared/content/culture/${country}.json`), "utf8"))
-const foods = (content.food ?? []).filter((f) => !only || f.name === only)
+const contentDir = join(here, "../shared/content/culture")
+const countries =
+  country === "all" ? readdirSync(contentDir).filter((f) => /^[a-z]{2}\.json$/.test(f)).map((f) => f.slice(0, 2)).sort() : [country]
 const ref = args.ref ? readFileSync(args.ref).toString("base64") : undefined
 const providers = provider === "both" ? ["gemini", "recraft"] : [provider]
 
 let failed = 0
-for (const p of providers) {
-  const dir = join(outDir, p)
-  mkdirSync(dir, { recursive: true })
-  for (const food of foods) {
-    const name = `${country}-${slug(food.name)}`
-    try {
-      const out = p === "gemini" ? await gemini(promptFor(food), ref) : await recraft(promptFor(food))
-      const file = join(dir, `${name}.${out.ext}`)
-      writeFileSync(file, out.bytes)
-      console.log(`✓ ${p} (${out.model}) ${food.name} → ${file}`)
-    } catch (err) {
-      failed++
-      console.error(`✗ ${p} ${food.name}: ${err.message}`)
+for (const cc of countries) {
+  const content = JSON.parse(readFileSync(join(contentDir, `${cc}.json`), "utf8"))
+  const foods = (content.food ?? []).filter((f) => !only || f.name === only)
+  for (const p of providers) {
+    const dir = final ? join(outDir, cc) : join(outDir, p)
+    mkdirSync(dir, { recursive: true })
+    for (const food of foods) {
+      const name = final ? slug(food.name) : `${cc}-${slug(food.name)}`
+      const finalFile = join(dir, `${name}.webp`)
+      if (final && !force && !only && existsSync(finalFile)) continue
+      try {
+        const prompt = promptFor(cc, food)
+        const out = p === "gemini" ? await gemini(prompt, ref) : await recraft(prompt)
+        if (final) {
+          await cutOut(out.bytes, finalFile)
+          console.log(`✓ ${cc} ${food.name} → ${finalFile}`)
+        } else {
+          const file = join(dir, `${name}.${out.ext}`)
+          writeFileSync(file, out.bytes)
+          console.log(`✓ ${p} (${out.model}) ${food.name} → ${file}`)
+        }
+      } catch (err) {
+        failed++
+        console.error(`✗ ${cc} ${p} ${food.name}: ${err.message.slice(0, 300)}`)
+      }
     }
   }
+}
+
+if (final) {
+  // Manifest: every dish that has an illustration on disk, per country.
+  const manifest = {}
+  for (const cc of readdirSync(contentDir).filter((f) => /^[a-z]{2}\.json$/.test(f)).map((f) => f.slice(0, 2)).sort()) {
+    const content = JSON.parse(readFileSync(join(contentDir, `${cc}.json`), "utf8"))
+    const have = (content.food ?? []).map((f) => slug(f.name)).filter((s) => existsSync(join(outDir, cc, `${s}.webp`)))
+    if (have.length) manifest[cc] = have
+  }
+  mkdirSync(dirname(MANIFEST), { recursive: true })
+  writeFileSync(MANIFEST, JSON.stringify(manifest, null, 2) + "\n")
+  console.log(`manifest: ${Object.values(manifest).flat().length} dishes`)
 }
 process.exit(failed ? 1 : 0)

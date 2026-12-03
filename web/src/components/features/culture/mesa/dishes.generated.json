@@ -1,0 +1,153 @@
+{
+  "ar": [
+    "el-asado",
+    "las-empanadas-saltenas",
+    "el-mate",
+    "la-milanesa-a-la-napolitana",
+    "el-dulce-de-leche"
+  ],
+  "bo": [
+    "la-saltena",
+    "el-silpancho",
+    "el-pique-macho",
+    "el-api-con-pastel",
+    "la-sopa-de-mani"
+  ],
+  "cl": [
+    "el-completo",
+    "la-empanada-de-pino",
+    "el-pastel-de-choclo",
+    "el-curanto",
+    "el-terremoto"
+  ],
+  "co": [
+    "la-bandeja-paisa",
+    "el-ajiaco-santafereno",
+    "la-arepa",
+    "la-lechona-tolimense",
+    "el-tinto"
+  ],
+  "cr": [
+    "el-gallo-pinto",
+    "el-chifrijo",
+    "la-olla-de-carne",
+    "el-pati",
+    "el-cafe-chorreado"
+  ],
+  "cu": [
+    "la-ropa-vieja",
+    "el-congri",
+    "el-lechon-asado",
+    "los-tostones",
+    "la-pizza-de-ventanita",
+    "el-mojito"
+  ],
+  "do": [
+    "la-bandera-dominicana",
+    "el-sancocho-de-siete-carnes",
+    "el-mangu-con-los-tres-golpes",
+    "el-chimi",
+    "la-mamajuana"
+  ],
+  "ec": [
+    "el-encebollado",
+    "el-hornado",
+    "el-ceviche-de-camaron",
+    "el-bolon-de-verde",
+    "la-colada-morada"
+  ],
+  "es": [
+    "la-tortilla-de-patatas",
+    "el-jamon-iberico-de-bellota",
+    "la-paella-valenciana",
+    "el-pulpo-a-feira",
+    "la-cana"
+  ],
+  "gq": [
+    "el-pepesup",
+    "el-pollo-con-salsa-de-cacahuete",
+    "el-abala",
+    "los-bilola",
+    "el-tope"
+  ],
+  "gt": [
+    "el-pepian",
+    "el-fiambre",
+    "los-chuchitos",
+    "el-kak-ik",
+    "el-atol-de-elote"
+  ],
+  "hn": [
+    "la-baleada",
+    "el-desayuno-catracho",
+    "las-tajadas",
+    "la-sopa-de-caracol",
+    "el-pan-de-coco",
+    "el-guifiti"
+  ],
+  "mx": [
+    "el-mole-negro",
+    "los-tacos-al-pastor",
+    "el-elote-los-esquites",
+    "el-pozole",
+    "el-mezcal"
+  ],
+  "ni": [
+    "el-nacatamal",
+    "el-vigoron",
+    "el-quesillo",
+    "el-rondon",
+    "el-pinolillo"
+  ],
+  "pa": [
+    "el-sancocho-de-gallina",
+    "el-ceviche",
+    "el-pescado-frito-con-patacones",
+    "la-tortilla-panamena",
+    "la-chicheme"
+  ],
+  "pe": [
+    "el-ceviche",
+    "el-lomo-saltado",
+    "la-causa-limena",
+    "los-anticuchos",
+    "el-pisco-sour"
+  ],
+  "pr": [
+    "el-mofongo",
+    "el-arroz-con-gandules",
+    "las-alcapurrias",
+    "el-lechon-asado",
+    "el-coquito"
+  ],
+  "py": [
+    "la-chipa",
+    "la-sopa-paraguaya",
+    "el-mbeju",
+    "el-vori-vori",
+    "la-chipa-guasu",
+    "el-terere"
+  ],
+  "sv": [
+    "la-pupusa",
+    "la-yuca-frita-con-chicharron",
+    "la-sopa-de-pata",
+    "el-pan-con-pavo",
+    "la-quesadilla-salvadorena",
+    "la-horchata-de-morro"
+  ],
+  "uy": [
+    "el-chivito",
+    "el-asado",
+    "la-torta-frita",
+    "el-mate",
+    "el-medio-y-medio"
+  ],
+  "ve": [
+    "la-arepa",
+    "el-pabellon-criollo",
+    "la-hallaca",
+    "la-cachapa",
+    "el-papelon-con-limon"
+  ]
+}
