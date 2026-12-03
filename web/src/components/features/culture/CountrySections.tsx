@@ -7,6 +7,7 @@ import { SelectableMap } from "@/components/features/culture/map/SelectableMap"
 import Image from "next/image"
 import { CultureFigure, PhotoCredit, type FlatImage } from "@/components/features/culture/CultureImage"
 import { Corkboard, Polaroid } from "@/components/features/culture/Pinboard"
+import { Mesa, type MesaDish } from "@/components/features/culture/mesa/Mesa"
 
 /** All strings are already localized on the server — components see plain text. */
 export interface CountrySectionsProps {
@@ -19,7 +20,7 @@ export interface CountrySectionsProps {
   slang: { term: string; meaning: string; example?: string }[]
   vocabulary: { es: string; translation: string; note?: string }[]
   sights: { name: string; description: string; emoji: string; image?: FlatImage }[]
-  food: { name: string; description: string; image?: FlatImage }[]
+  food: MesaDish[]
   festivals: { name: string; when: string; description: string; image?: FlatImage }[]
   etiquette: { title: string; text: string }[]
 }
@@ -250,22 +251,26 @@ export function CountrySections({
       {food.length > 0 ? (
         <section id="mesa" className="scroll-mt-20 pt-12">
           <SectionHead eyebrow="Comida" title="A la mesa" tone="text-maiz-600" />
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {food.map((d) => (
-              <article
-                key={d.name}
-                className="reveal overflow-hidden rounded-[16px] border border-maiz-200 bg-white pb-5 shadow-sm"
-              >
-                {d.image ? <CultureFigure image={d.image} /> : null}
-                <div className={`px-5 ${d.image ? "pt-3" : "pt-5"}`}>
-                  <h3 className="font-display text-[17px] font-bold leading-tight text-ink-800">
-                    {d.name}
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-500">{d.description}</p>
-                </div>
-              </article>
-            ))}
-          </div>
+          {food.some((d) => d.illustration) ? (
+            <Mesa dishes={food} />
+          ) : (
+            <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {food.map((d) => (
+                <article
+                  key={d.name}
+                  className="reveal overflow-hidden rounded-[16px] border border-maiz-200 bg-white pb-5 shadow-sm"
+                >
+                  {d.image ? <CultureFigure image={d.image} /> : null}
+                  <div className={`px-5 ${d.image ? "pt-3" : "pt-5"}`}>
+                    <h3 className="font-display text-[17px] font-bold leading-tight text-ink-800">
+                      {d.name}
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-ink-500">{d.description}</p>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
         </section>
       ) : null}
 
