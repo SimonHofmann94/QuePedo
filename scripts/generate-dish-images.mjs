@@ -111,6 +111,8 @@ async function recraft(prompt) {
     style: process.env.RECRAFT_STYLE ?? "digital_illustration",
     size: "1024x1024",
     response_format: "b64_json",
+    // Ask for a flat cream background so the plate can be cut out cleanly.
+    controls: { background_color: { rgb: [252, 249, 243] } },
   }
   if (process.env.RECRAFT_MODEL) body.model = process.env.RECRAFT_MODEL
   const res = await fetch("https://external.api.recraft.ai/v1/images/generations", {
