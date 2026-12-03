@@ -82,62 +82,66 @@ export function CountrySections({
 
   const [active, setActive] = useState<string>(present[0]?.id ?? "retrato")
   const railRef = useRef<HTMLDivElement>(null)
+  // A hash can name a tab this country does not have; fall back to the first.
+  const current = present.some((s) => s.id === active) ? active : (present[0]?.id ?? "retrato")
 
+  // Deep links: /culture/mx#mesa opens straight on that tab.
   useEffect(() => {
-    const nodes = present
-      .map((s) => document.getElementById(s.id))
-      .filter((n): n is HTMLElement => n !== null)
-    if (nodes.length === 0) return
+    const fromHash = () => {
+      const id = window.location.hash.slice(1)
+      if (RAIL.some((s) => s.id === id)) setActive(id)
+    }
+    fromHash()
+    window.addEventListener("hashchange", fromHash)
+    return () => window.removeEventListener("hashchange", fromHash)
+  }, [])
 
-    // Top band only: a section counts as active once its heading clears the rail.
-    const observer = new IntersectionObserver(
-      (entries) => {
-        // Several sections can straddle the band at once — a long one starts far
-        // above it while the next one enters. The active section is the LAST to
-        // enter, i.e. the greatest `top`, not the first in document order.
-        const hit = entries
-          .filter((e) => e.isIntersecting)
-          .sort((a, b) => b.boundingClientRect.top - a.boundingClientRect.top)[0]
-        if (hit) setActive(hit.target.id)
-      },
-      { rootMargin: "-72px 0px -70% 0px", threshold: 0 },
-    )
-    nodes.forEach((n) => observer.observe(n))
-    return () => observer.disconnect()
-  }, [present])
+  const open = (id: string) => {
+    setActive(id)
+    window.history.replaceState(null, "", `#${id}`)
+    // If the reader had scrolled down a long tab, start the new one at its top.
+    const rail = railRef.current
+    if (rail && rail.getBoundingClientRect().top <= 1) {
+      window.scrollTo({ top: window.scrollY + rail.parentElement!.getBoundingClientRect().top - 8 })
+    }
+  }
 
-  // Keep the active chip in view when the rail overflows on narrow screens.
+  // Keep the active tab in view when the bar overflows on narrow screens.
   useEffect(() => {
     railRef.current
-      ?.querySelector<HTMLElement>(`[data-rail="${active}"]`)
+      ?.querySelector<HTMLElement>(`[data-rail="${current}"]`)
       ?.scrollIntoView({ block: "nearest", inline: "nearest" })
-  }, [active])
+  }, [current])
 
   return (
     <>
       <div
         ref={railRef}
+        role="tablist"
         className="sticky top-0 z-20 -mx-6 mb-2 flex gap-1 overflow-x-auto border-b border-ink-100 bg-bg/85 px-6 py-2.5 backdrop-blur-md md:-mx-10 md:px-10"
       >
         {present.map((s) => (
-          <a
+          <button
             key={s.id}
-            href={`#${s.id}`}
+            type="button"
+            role="tab"
             data-rail={s.id}
-            aria-current={active === s.id ? "true" : undefined}
-            className={`shrink-0 rounded-full px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[1.5px] transition-colors ${
-              active === s.id
-                ? "bg-ink-800 text-white"
-                : "text-ink-400 hover:bg-masa-100 hover:text-ink-700"
+            aria-selected={current === s.id}
+            aria-controls={s.id}
+            onClick={() => open(s.id)}
+            className={`shrink-0 rounded-full border-2 px-3.5 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[1.5px] transition-colors ${
+              current === s.id
+                ? "border-ink-800 bg-ink-800 text-white"
+                : "border-transparent text-ink-400 hover:bg-masa-100 hover:text-ink-700"
             }`}
           >
             {s.label}
-          </a>
+          </button>
         ))}
       </div>
 
       {/* ── Retrato ─────────────────────────────────────────────── */}
-      <section id="retrato" className="scroll-mt-20 pt-8">
+      <section id="retrato" role="tabpanel" hidden={current !== "retrato"} className="scroll-mt-20 pt-6">
         <div className="relative overflow-hidden rounded-[24px] border border-ink-100 bg-white p-6 shadow-sm md:p-8">
           <div className="pointer-events-none absolute -right-10 -top-10 opacity-[0.06]">
             <TalaveraTile size={160} />
@@ -162,7 +166,7 @@ export function CountrySections({
       </section>
 
       {/* ── Así se habla ────────────────────────────────────────── */}
-      <section id="habla" className="scroll-mt-20 pt-12">
+      <section id="habla" role="tabpanel" hidden={current !== "habla"} className="scroll-mt-20 pt-6">
         <SectionHead eyebrow="Slang y palabras" title="Así se habla" tone="text-chili-500" />
         <Karteikarten
           stapel={[
@@ -184,7 +188,7 @@ export function CountrySections({
 
       {/* ── Qué visitar ─────────────────────────────────────────── */}
       {sights.length > 0 ? (
-        <section id="visitar" className="scroll-mt-20 pt-12">
+        <section id="visitar" role="tabpanel" hidden={current !== "visitar"} className="scroll-mt-20 pt-6">
           <SectionHead eyebrow="Lugares" title="Qué visitar" tone="text-cielo-600" />
           <SelectableMap className="mt-4 overflow-hidden rounded-[24px] border-2 border-ink-700 bg-cielo-100 shadow-[0_5px_0_0_var(--ink-700)] md:mx-auto md:max-w-xl">
             {sightsMap}
@@ -227,7 +231,7 @@ export function CountrySections({
 
       {/* ── A la mesa ───────────────────────────────────────────── */}
       {food.length > 0 ? (
-        <section id="mesa" className="scroll-mt-20 pt-12">
+        <section id="mesa" role="tabpanel" hidden={current !== "mesa"} className="scroll-mt-20 pt-6">
           <SectionHead eyebrow="Comida" title="A la mesa" tone="text-maiz-600" />
           {food.some((d) => d.illustration) ? (
             <Mesa dishes={food} />
@@ -254,7 +258,7 @@ export function CountrySections({
 
       {/* ── Fiestas ─────────────────────────────────────────────── */}
       {festivals.length > 0 ? (
-        <section id="fiestas" className="scroll-mt-20 pt-12">
+        <section id="fiestas" role="tabpanel" hidden={current !== "fiestas"} className="scroll-mt-20 pt-6">
           <SectionHead eyebrow="Calendario" title="Fiestas" tone="text-rosa-500" />
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             {festivals.map((f) => (
@@ -282,7 +286,7 @@ export function CountrySections({
 
       {/* ── Buenas maneras ──────────────────────────────────────── */}
       {etiquette.length > 0 ? (
-        <section id="maneras" className="scroll-mt-20 pb-4 pt-12">
+        <section id="maneras" role="tabpanel" hidden={current !== "maneras"} className="scroll-mt-20 pb-4 pt-6">
           <SectionHead eyebrow="Costumbres" title="Buenas maneras" tone="text-jacaranda-500" />
           <div className="mt-5 grid gap-3.5 sm:grid-cols-2">
             {etiquette.map((e) => (
