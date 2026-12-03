@@ -6,9 +6,9 @@ import { Button } from "@/components/ui/button"
 import { getChapter, getJourney } from "@chingon/shared"
 import { GrammarBlock as Block } from "@/components/features/grammar/GrammarBlocks"
 import { getLocale } from "next-intl/server"
-import { isGrammarLevelOpen } from "@/lib/grammarJourney"
+import { getReachedChapters, isGrammarLevelOpen } from "@/lib/grammarJourney"
 import { ChapterExercises } from "./ChapterExercises"
-import { getUserAccess, isFreeGrammarLevel, isUserPremium } from "@/lib/premium"
+import { isFreeGrammarLevel, isUserPremium } from "@/lib/premium"
 import { getChapterSession } from "@/lib/grammarPool"
 
 const LEVEL_COLOR: Record<string, "chili" | "rosa" | "jade" | "cielo" | "maiz" | "jacaranda"> = {
@@ -24,9 +24,10 @@ export default async function GrammarChapterPage({
   const chapterId = parseInt(chapter, 10)
   if (isNaN(chapterId)) notFound()
 
-  // A1 is the journey map now; later levels open once it's done (admins: always).
-  if (getJourney(level) && !(await getUserAccess()).isAdmin) redirect("/grammar")
-  if (!(await isGrammarLevelOpen(level))) redirect("/grammar")
+  // Later levels open once the A1 journey is done; on the journey, only
+  // chapters already reached on the map can be re-read (admins: all).
+  if (!(await isGrammarLevelOpen(level))) redirect("/grammar?view=capitulos")
+  if (!(await getReachedChapters(level, [chapterId])).has(chapterId)) redirect(`/grammar/${level.toLowerCase()}`)
 
   const locale = await getLocale()
   const data = getChapter(level, chapterId, locale)
@@ -57,6 +58,11 @@ export default async function GrammarChapterPage({
           <Badge color={family} variant="soft" size="md">
             {level.toUpperCase()} · Cap. {chapterId + 1}
           </Badge>
+          {getJourney(level) && (
+            <Link href="/grammar" className="font-mono text-[11px] font-bold uppercase tracking-wider text-chili-600">
+              🗺️ Ver en el mapa
+            </Link>
+          )}
         </div>
         <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight text-ink-800 md:text-4xl">
           {data.title}

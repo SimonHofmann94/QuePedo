@@ -1,17 +1,70 @@
 import Link from "next/link"
 import { getLocale } from "next-intl/server"
 import { getGrammarLevel, getStepExercises, TEST_QUESTIONS } from "@chingon/shared"
-import { Badge } from "@/components/ui/badge"
 import { JourneyMap } from "@/components/features/grammar/journey/JourneyMap"
 import { ScrollToCurrent } from "@/components/features/grammar/journey/ScrollToCurrent"
 import { getJourneyState } from "@/lib/grammarJourney"
+import { isUserPremium } from "@/lib/premium"
+import { GrammarLevelsOverview, type LevelStatus } from "@/components/features/grammar/GrammarLevelsOverview"
 
 const LEVELS = ["a1", "a2", "b1", "b2", "c1", "c2"] as const
 
-export default async function GrammarPage() {
+/** "Mapa | Capítulos" switch at the top of /grammar. */
+function ViewToggle({ view }: { view: "mapa" | "capitulos" }) {
+  const tab = (active: boolean) =>
+    `flex-1 rounded-full py-2 text-center font-display text-sm font-bold transition-colors ${
+      active ? "bg-ink-700 text-white" : "text-ink-600 hover:text-ink-800"
+    }`
+  return (
+    <div className="flex gap-1 rounded-full border-2 border-ink-700 bg-white p-1">
+      <Link href="/grammar" className={tab(view === "mapa")}>🗺️ Mapa</Link>
+      <Link href="/grammar?view=capitulos" className={tab(view === "capitulos")}>📖 Capítulos</Link>
+    </div>
+  )
+}
+
+export default async function GrammarPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ view?: string }>
+}) {
+  const view = (await searchParams).view === "capitulos" ? "capitulos" : "mapa"
   const locale = await getLocale()
   const state = (await getJourneyState("a1"))!
   const { region, progress, isAdmin } = state
+
+  if (view === "capitulos") {
+    const premium = await isUserPremium()
+    const a1Progress = Math.round((progress.stamps / region.stops.length) * 100)
+    const laterOpen = progress.complete || isAdmin
+    const status: Record<string, LevelStatus> = Object.fromEntries(
+      LEVELS.map((l) => [
+        l,
+        l === "a1"
+          ? { open: true, progress: a1Progress, current: !progress.complete }
+          : { open: laterOpen, progress: null, current: l === "a2" && progress.complete },
+      ]),
+    )
+    return (
+      <div className="p-4 md:p-10">
+        <div className="mx-auto max-w-7xl">
+          <div className="mx-auto mb-6 max-w-[440px]">
+            <ViewToggle view={view} />
+          </div>
+          <div className="mb-6">
+            <div className="font-mono text-[11px] font-bold uppercase tracking-[2px] text-chili-500">Tu ruta</div>
+            <div className="mt-1 font-display text-[40px] font-extrabold leading-none tracking-tight text-ink-800 md:text-5xl">
+              Gramática
+            </div>
+            <div className="mt-2 max-w-xl text-[15px] text-ink-500">
+              Todo lo que ya desbloqueaste, para repasar cuando quieras.
+            </div>
+          </div>
+          <GrammarLevelsOverview status={status} premium={premium} />
+        </div>
+      </div>
+    )
+  }
   const level = getGrammarLevel(region.level, locale)!
   const chapterTitles = Object.fromEntries(level.chapters.map((c) => [c.id, c.title]))
 
@@ -35,6 +88,10 @@ export default async function GrammarPage() {
     <div className="pb-6 md:p-10">
       <ScrollToCurrent />
       <div className="mx-auto max-w-[440px]">
+        <div className="px-4 pt-4 md:px-0 md:pt-0">
+          <ViewToggle view={view} />
+        </div>
+
         {/* Region banner */}
         <div className="flex items-end justify-between gap-3 px-4 pb-4 pt-5 md:px-0">
           <div>
@@ -84,21 +141,6 @@ export default async function GrammarPage() {
                 </div>
               </div>
             )}
-          </div>
-        )}
-
-        {isAdmin && (
-          <div className="px-4 pt-5 md:px-0">
-            <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-400">
-              Admin · todos los niveles
-            </div>
-            <div className="mt-2 flex flex-wrap gap-2">
-              {LEVELS.map((l) => (
-                <Link key={l} href={`/grammar/${l}`}>
-                  <Badge color="cielo" variant="soft" size="md">{l.toUpperCase()}</Badge>
-                </Link>
-              ))}
-            </div>
           </div>
         )}
 
