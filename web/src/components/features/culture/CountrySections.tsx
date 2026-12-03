@@ -7,6 +7,7 @@ import { SelectableMap } from "@/components/features/culture/map/SelectableMap"
 import Image from "next/image"
 import { CultureFigure, PhotoCredit, type FlatImage } from "@/components/features/culture/CultureImage"
 import { Corkboard, Polaroid } from "@/components/features/culture/Pinboard"
+import { Karteikarten } from "@/components/features/culture/Karteikarten"
 import { Mesa, type MesaDish } from "@/components/features/culture/mesa/Mesa"
 
 /** All strings are already localized on the server — components see plain text. */
@@ -162,46 +163,23 @@ export function CountrySections({
 
       {/* ── Así se habla ────────────────────────────────────────── */}
       <section id="habla" className="scroll-mt-20 pt-12">
-        <SectionHead eyebrow="Slang" title="Así se habla" tone="text-chili-500" />
-        <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
-          {slang.map((s) => (
-            <div
-              key={s.term}
-              className="reveal rounded-[16px] border border-chili-200 bg-chili-50 p-5"
-            >
-              <div className="font-display text-xl font-bold tracking-tight text-ink-800">
-                {s.term}
-              </div>
-              <div className="mt-1 text-sm text-ink-600">{s.meaning}</div>
-              {s.example ? (
-                <div className="mt-2 text-sm italic text-chili-700">«{s.example}»</div>
-              ) : null}
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-8 font-mono text-[11px] font-bold uppercase tracking-[2px] text-jade-600">
-          Palabras
-        </div>
-        <h3 className="mt-1 font-display text-2xl font-extrabold tracking-tight text-ink-800">
-          Vocabulario local
-        </h3>
-        <div className="mt-4 overflow-hidden rounded-[16px] border border-jade-200 bg-white">
-          <div className="divide-y divide-jade-100">
-            {vocabulary.map((v) => (
-              <div
-                key={v.es}
-                className="flex flex-wrap items-baseline gap-x-4 gap-y-1 px-5 py-3.5 hover:bg-jade-50"
-              >
-                <div className="font-display text-base font-bold text-ink-800">{v.es}</div>
-                <div className="text-sm text-ink-600">{v.translation}</div>
-                {v.note ? (
-                  <div className="w-full font-mono text-[11px] text-ink-400">{v.note}</div>
-                ) : null}
-              </div>
-            ))}
-          </div>
-        </div>
+        <SectionHead eyebrow="Slang y palabras" title="Así se habla" tone="text-chili-500" />
+        <Karteikarten
+          stapel={[
+            {
+              id: "slang",
+              label: "Slang",
+              tone: "chili",
+              cards: slang.map((x) => ({ front: x.term, back: x.meaning, extra: x.example, quote: true })),
+            },
+            {
+              id: "vocabulario",
+              label: "Vocabulario",
+              tone: "jade",
+              cards: vocabulary.map((v) => ({ front: v.es, back: v.translation, extra: v.note })),
+            },
+          ]}
+        />
       </section>
 
       {/* ── Qué visitar ─────────────────────────────────────────── */}
