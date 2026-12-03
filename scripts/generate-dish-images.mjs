@@ -74,7 +74,9 @@ async function geminiModel(key) {
     .sort()
   if (!ids.length) throw new Error("No Gemini image model visible to this key; set GEMINI_IMAGE_MODEL")
   console.log(`gemini image models: ${ids.join(", ")}`)
-  return ids[ids.length - 1]
+  // Prefer the full Flash image model ("Nano Banana") over lite/pro/preview variants.
+  const flash = ids.filter((id) => /flash-image$/.test(id))
+  return (flash.length ? flash : ids)[(flash.length ? flash : ids).length - 1]
 }
 
 async function gemini(prompt, ref) {
