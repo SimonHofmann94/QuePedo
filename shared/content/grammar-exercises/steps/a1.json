@@ -1,0 +1,1692 @@
+{
+  "level": "A1",
+  "source": "Hand-written per journey step (see shared/grammar/journey.ts)",
+  "steps": {
+    "0.0": [
+      {
+        "type": "multiple_choice",
+        "prompt": "Which letter is always silent in Spanish?",
+        "options": [
+          "h",
+          "j",
+          "ñ",
+          "ll"
+        ],
+        "correctAnswer": "h",
+        "explanation": "\"h\" is never pronounced: \"hola\" sounds like \"ola\"."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "How is the \"j\" in \"jirafa\" pronounced?",
+        "options": [
+          "Like a strong English \"h\"",
+          "Like English \"j\" in \"jam\"",
+          "Like English \"y\"",
+          "It is silent"
+        ],
+        "correctAnswer": "Like a strong English \"h\"",
+        "explanation": "\"j\" (and \"g\" before e/i) sounds like a strong, breathy English \"h\"."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Which pair of letters sounds almost the same in most of Latin America?",
+        "options": [
+          "ll and y",
+          "h and j",
+          "ñ and n",
+          "r and l"
+        ],
+        "correctAnswer": "ll and y",
+        "explanation": "\"ll\" and \"y\" both sound like the English \"y\": \"calle\", \"yo\"."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "In \"gente\", the letter \"g\" sounds like the letter ___.",
+        "correctAnswer": "j",
+        "hint": "Which letter sounds like a strong \"h\"?",
+        "explanation": "Before e or i, \"g\" is pronounced like \"j\": gente, girasol."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Which letter exists in Spanish but not in English?",
+        "options": [
+          "ñ",
+          "w",
+          "k",
+          "x"
+        ],
+        "correctAnswer": "ñ",
+        "explanation": "The \"ñ\" sounds like \"ny\" in \"canyon\": España, mañana."
+      }
+    ],
+    "0.1": [
+      {
+        "type": "multiple_choice",
+        "prompt": "Where is the stress in \"casa\"?",
+        "options": [
+          "CA-sa",
+          "ca-SA",
+          "Both syllables equally",
+          "It depends on the region"
+        ],
+        "correctAnswer": "CA-sa",
+        "explanation": "Words ending in a vowel, -n or -s stress the second-to-last syllable."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Where is the stress in \"ciudad\"?",
+        "options": [
+          "ciu-DAD",
+          "CIU-dad",
+          "Both syllables equally",
+          "It needs a written accent"
+        ],
+        "correctAnswer": "ciu-DAD",
+        "explanation": "Words ending in a consonant other than -n or -s stress the last syllable."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "¿___ te llamas? (How…?)",
+        "correctAnswer": "Cómo",
+        "hint": "Question words carry a written accent.",
+        "explanation": "Question words always take an accent: cómo, qué, dónde, cuándo, quién."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "¿Donde vives?",
+        "errorWord": "Donde",
+        "correctedWord": "Dónde",
+        "explanation": "As a question word, \"dónde\" needs a written accent."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Which sentence means \"He has your book\"?",
+        "options": [
+          "Él tiene tu libro.",
+          "El tiene tú libro.",
+          "Él tiene tú libro.",
+          "El tiene tu libro."
+        ],
+        "correctAnswer": "Él tiene tu libro.",
+        "explanation": "\"él\" (he) has an accent, \"el\" (the) does not; \"tu\" (your) has none, \"tú\" (you) does."
+      },
+      {
+        "type": "sentence_reorder",
+        "correctSentence": "¿Qué hora es?",
+        "shuffledWords": [
+          "hora",
+          "es",
+          "Qué"
+        ],
+        "hint": "A question about the time.",
+        "explanation": "Question word first, then the verb: ¿Qué hora es?"
+      }
+    ],
+    "1.0": [
+      {
+        "type": "multiple_choice",
+        "prompt": "Which noun is masculine even though it ends in -a?",
+        "options": [
+          "el día",
+          "la casa",
+          "la niña",
+          "la mesa"
+        ],
+        "correctAnswer": "el día",
+        "explanation": "\"día\" and \"mapa\" are masculine exceptions: el día, el mapa."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Which noun is feminine even though it ends in -o?",
+        "options": [
+          "la mano",
+          "el libro",
+          "el niño",
+          "el vaso"
+        ],
+        "correctAnswer": "la mano",
+        "explanation": "\"mano\" and \"foto\" are feminine: la mano, la foto."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "___ ciudad es muy bonita.",
+        "correctAnswer": "La",
+        "hint": "Nouns ending in -dad…",
+        "explanation": "Nouns ending in -dad are feminine: la ciudad."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "___ viaje a Oaxaca es largo.",
+        "correctAnswer": "El",
+        "hint": "Nouns ending in -aje…",
+        "explanation": "Nouns ending in -aje are masculine: el viaje."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "La color de la casa es azul.",
+        "errorWord": "La",
+        "correctedWord": "El",
+        "explanation": "Nouns ending in -or are usually masculine: el color."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Which noun is feminine?",
+        "options": [
+          "nación",
+          "color",
+          "mapa",
+          "viaje"
+        ],
+        "correctAnswer": "nación",
+        "explanation": "Nouns ending in -ión are usually feminine: la nación."
+      }
+    ],
+    "1.1": [
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "un libro → dos ___",
+        "correctAnswer": "libros",
+        "hint": "The word ends in a vowel.",
+        "explanation": "Nouns ending in a vowel add -s."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "una ciudad → dos ___",
+        "correctAnswer": "ciudades",
+        "hint": "The word ends in a consonant.",
+        "explanation": "Nouns ending in a consonant add -es."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "What is the plural of \"lápiz\"?",
+        "options": [
+          "lápices",
+          "lápizes",
+          "lápizs",
+          "lápiz"
+        ],
+        "correctAnswer": "lápices",
+        "explanation": "Nouns ending in -z change z to c and add -es."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "What is the plural of \"nación\"?",
+        "options": [
+          "naciones",
+          "naciónes",
+          "nacions",
+          "nacións"
+        ],
+        "correctAnswer": "naciones",
+        "explanation": "The written accent disappears in the plural: nación → naciones."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "Tengo dos colors favoritos.",
+        "errorWord": "colors",
+        "correctedWord": "colores",
+        "explanation": "\"color\" ends in a consonant, so it adds -es: colores."
+      }
+    ],
+    "1.2": [
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "___ casas son grandes. (the)",
+        "correctAnswer": "Las",
+        "hint": "Feminine plural.",
+        "explanation": "Feminine plural definite article: las."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Tengo ___ perro y dos gatos. (a)",
+        "correctAnswer": "un",
+        "hint": "Masculine singular, indefinite.",
+        "explanation": "Masculine singular indefinite article: un."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Choose the right article: \"___ libros están en la mesa.\"",
+        "options": [
+          "Los",
+          "Las",
+          "El",
+          "Unas"
+        ],
+        "correctAnswer": "Los",
+        "explanation": "\"libros\" is masculine plural, so \"los\"."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Choose the right article: \"Hay ___ mapa en la pared.\"",
+        "options": [
+          "un",
+          "una",
+          "unos",
+          "la"
+        ],
+        "correctAnswer": "un",
+        "explanation": "\"mapa\" is masculine despite -a: un mapa."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "Quiero unos manzanas.",
+        "errorWord": "unos",
+        "correctedWord": "unas",
+        "explanation": "\"manzanas\" is feminine plural: unas manzanas."
+      },
+      {
+        "type": "sentence_reorder",
+        "correctSentence": "Las niñas tienen un gato.",
+        "shuffledWords": [
+          "gato",
+          "un",
+          "tienen",
+          "Las",
+          "niñas"
+        ],
+        "hint": "Start with the subject.",
+        "explanation": "Subject (las niñas) + verb (tienen) + object (un gato)."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Necesito ___ foto para el pasaporte. (a)",
+        "correctAnswer": "una",
+        "hint": "\"foto\" is feminine.",
+        "explanation": "\"la foto\" is feminine, so the indefinite article is \"una\"."
+      }
+    ],
+    "1.3": [
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Voy ___ mercado. (a + el)",
+        "correctAnswer": "al",
+        "hint": "a + el contracts.",
+        "explanation": "a + el = al."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Es el libro ___ profesor. (de + el)",
+        "correctAnswer": "del",
+        "hint": "de + el contracts.",
+        "explanation": "de + el = del."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "Vengo dela playa.",
+        "errorWord": "dela",
+        "correctedWord": "de la",
+        "explanation": "Only \"el\" contracts; \"de la\" stays two words."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Which sentence is correct?",
+        "options": [
+          "Hablo de él.",
+          "Hablo del.",
+          "Hablo de el.",
+          "Hablo dél."
+        ],
+        "correctAnswer": "Hablo de él.",
+        "explanation": "No contraction with the pronoun \"él\"."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Which sentence is correct?",
+        "options": [
+          "Vengo de la playa.",
+          "Vengo dela playa.",
+          "Vengo del playa.",
+          "Vengo al playa."
+        ],
+        "correctAnswer": "Vengo de la playa.",
+        "explanation": "Only \"el\" contracts: de + la stays \"de la\"."
+      }
+    ],
+    "2.0": [
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "___ hablo español. (I)",
+        "correctAnswer": "Yo",
+        "hint": "First person singular.",
+        "explanation": "\"yo\" = I."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Which pronoun means \"they\" for a group of women?",
+        "options": [
+          "ellas",
+          "ellos",
+          "ustedes",
+          "nosotras"
+        ],
+        "correctAnswer": "ellas",
+        "explanation": "\"ellas\" is the feminine plural \"they\"."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Why is \"Hablo español\" correct without \"yo\"?",
+        "options": [
+          "The verb ending shows the subject",
+          "It is slang",
+          "Only in questions",
+          "Pronouns are forbidden in Spanish"
+        ],
+        "correctAnswer": "The verb ending shows the subject",
+        "explanation": "Subject pronouns are often dropped because -o already means \"I\"."
+      },
+      {
+        "type": "sentence_reorder",
+        "correctSentence": "Yo hablo español pero ella habla inglés.",
+        "shuffledWords": [
+          "ella",
+          "inglés",
+          "Yo",
+          "hablo",
+          "habla",
+          "español",
+          "pero"
+        ],
+        "hint": "Use pronouns for contrast.",
+        "explanation": "Pronouns are used for emphasis or contrast."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Ana y yo somos amigas: ___ vivimos en Puebla. (we, feminine)",
+        "correctAnswer": "nosotras",
+        "hint": "Two women including \"me\".",
+        "explanation": "A group of only women uses \"nosotras\"."
+      }
+    ],
+    "2.1": [
+      {
+        "type": "multiple_choice",
+        "prompt": "You meet your friend's grandmother. Which \"you\" do you use?",
+        "options": [
+          "usted",
+          "tú",
+          "vosotros",
+          "ellos"
+        ],
+        "correctAnswer": "usted",
+        "explanation": "Use \"usted\" with elders and strangers."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "In Mexico, how do you address a group of friends?",
+        "options": [
+          "ustedes",
+          "vosotros",
+          "tú",
+          "usted"
+        ],
+        "correctAnswer": "ustedes",
+        "explanation": "Latin America uses \"ustedes\" for every plural \"you\"."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "¿Cómo ___ llamas? (informal)",
+        "correctAnswer": "te",
+        "hint": "Informal \"you\".",
+        "explanation": "\"¿Cómo te llamas?\" is the informal form."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "Señor, ¿tú tienes una reservación?",
+        "errorWord": "tú",
+        "correctedWord": "usted",
+        "explanation": "A waiter addresses a customer formally: usted."
+      },
+      {
+        "type": "sentence_reorder",
+        "correctSentence": "¿Cómo se llama usted?",
+        "shuffledWords": [
+          "usted",
+          "llama",
+          "se",
+          "Cómo"
+        ],
+        "hint": "Formal question.",
+        "explanation": "Formal: ¿Cómo se llama usted?"
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Who uses \"vosotros\"?",
+        "options": [
+          "People in Spain",
+          "People in Mexico",
+          "Only teachers",
+          "Nobody anymore"
+        ],
+        "correctAnswer": "People in Spain",
+        "explanation": "\"vosotros\" is the informal plural used in Spain."
+      }
+    ],
+    "3.0": [
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Yo ___ de México.",
+        "correctAnswer": "soy",
+        "hint": "Origin uses ser.",
+        "explanation": "Origin: ser → yo soy."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Ella ___ médica.",
+        "correctAnswer": "es",
+        "hint": "Profession uses ser.",
+        "explanation": "Profession: ser → ella es."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Complete: \"Nosotros ___ estudiantes.\"",
+        "options": [
+          "somos",
+          "estamos",
+          "son",
+          "sois"
+        ],
+        "correctAnswer": "somos",
+        "explanation": "Identity with ser, nosotros → somos."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "Tú estás muy simpático.",
+        "errorWord": "estás",
+        "correctedWord": "eres",
+        "explanation": "Personality traits use ser: tú eres simpático."
+      },
+      {
+        "type": "sentence_reorder",
+        "correctSentence": "La mesa es de madera.",
+        "shuffledWords": [
+          "de",
+          "es",
+          "La",
+          "mesa",
+          "madera"
+        ],
+        "hint": "Material uses ser.",
+        "explanation": "Material: ser de + material."
+      }
+    ],
+    "3.1": [
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "El banco ___ en la calle mayor.",
+        "correctAnswer": "está",
+        "hint": "Location uses estar.",
+        "explanation": "Location: estar → está."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Hoy yo ___ cansado.",
+        "correctAnswer": "estoy",
+        "hint": "A temporary state.",
+        "explanation": "Temporary states use estar: estoy."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Complete: \"¿Dónde ___ ustedes?\"",
+        "options": [
+          "están",
+          "son",
+          "estáis",
+          "es"
+        ],
+        "correctAnswer": "están",
+        "explanation": "Location with estar, ustedes → están."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "Mis padres son en Guanajuato.",
+        "errorWord": "son",
+        "correctedWord": "están",
+        "explanation": "Location of people uses estar: están."
+      },
+      {
+        "type": "sentence_reorder",
+        "correctSentence": "Estamos estudiando español.",
+        "shuffledWords": [
+          "español",
+          "Estamos",
+          "estudiando"
+        ],
+        "hint": "Ongoing action.",
+        "explanation": "estar + gerund for actions happening now."
+      }
+    ],
+    "3.2": [
+      {
+        "type": "multiple_choice",
+        "prompt": "\"La sopa ___ buena.\" (It tastes good right now.)",
+        "options": [
+          "está",
+          "es",
+          "son",
+          "están"
+        ],
+        "correctAnswer": "está",
+        "explanation": "\"estar bueno\" = tastes good."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "\"Mi hermano ___ listo.\" (He is clever.)",
+        "options": [
+          "es",
+          "está",
+          "son",
+          "estás"
+        ],
+        "correctAnswer": "es",
+        "explanation": "\"ser listo\" = clever; \"estar listo\" = ready."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "\"¿___ seguro?\" (Are you sure?)",
+        "options": [
+          "Estás",
+          "Eres",
+          "Es",
+          "Son"
+        ],
+        "correctAnswer": "Estás",
+        "explanation": "\"estar seguro\" = to be sure; \"ser seguro\" = to be safe."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "La película está aburrida, nadie la quiere ver.",
+        "errorWord": "está",
+        "correctedWord": "es",
+        "explanation": "Something boring by nature: ser aburrido."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "No puedo ir a clase, ___ malo. (I'm sick.)",
+        "correctAnswer": "estoy",
+        "hint": "Sick = temporary state.",
+        "explanation": "\"estar malo\" = to be sick; \"ser malo\" = to be bad."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Son las tres y ya ___ listos para salir. (we are ready)",
+        "correctAnswer": "estamos",
+        "hint": "Ready = estar.",
+        "explanation": "\"estar listo\" = ready."
+      }
+    ],
+    "4.0": [
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Nosotros ___ (hablar) español.",
+        "correctAnswer": "hablamos",
+        "hint": "-ar, nosotros.",
+        "explanation": "-ar verbs: nosotros → -amos."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Tú ___ (comer) tacos.",
+        "correctAnswer": "comes",
+        "hint": "-er, tú.",
+        "explanation": "-er verbs: tú → -es."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Ellos ___ (vivir) en Oaxaca.",
+        "correctAnswer": "viven",
+        "hint": "-ir, ellos.",
+        "explanation": "-ir verbs: ellos → -en."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Choose the correct form: \"Nosotros ___ (escribir) una carta.\"",
+        "options": [
+          "escribimos",
+          "escribemos",
+          "escribamos",
+          "escriben"
+        ],
+        "correctAnswer": "escribimos",
+        "explanation": "-ir verbs: nosotros → -imos (not -emos)."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "Ella trabaje en un banco.",
+        "errorWord": "trabaje",
+        "correctedWord": "trabaja",
+        "explanation": "-ar verbs: él/ella → -a."
+      },
+      {
+        "type": "sentence_reorder",
+        "correctSentence": "Mis amigos bailan en la fiesta.",
+        "shuffledWords": [
+          "la",
+          "bailan",
+          "Mis",
+          "en",
+          "fiesta",
+          "amigos"
+        ],
+        "hint": "Subject first.",
+        "explanation": "bailar → ellos bailan."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Which ending does \"yo\" take in all three groups?",
+        "options": [
+          "-o",
+          "-a",
+          "-e",
+          "-amos"
+        ],
+        "correctAnswer": "-o",
+        "explanation": "yo hablo, como, vivo — always -o."
+      }
+    ],
+    "4.1": [
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Yo ___ veinte años.",
+        "correctAnswer": "tengo",
+        "hint": "tener + age.",
+        "explanation": "Age uses tener: tengo veinte años."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "¿Adónde ___ tú?",
+        "correctAnswer": "vas",
+        "hint": "ir, tú.",
+        "explanation": "ir: voy, vas, va, vamos, vais, van."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "\"I'm thirsty\" in Spanish is…",
+        "options": [
+          "Tengo sed.",
+          "Estoy sed.",
+          "Soy sed.",
+          "Hago sed."
+        ],
+        "correctAnswer": "Tengo sed.",
+        "explanation": "Hunger, thirst, cold, fear… use tener."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "Nosotros vamos al mercado y ellos va a la playa.",
+        "errorWord": "va",
+        "correctedWord": "van",
+        "explanation": "ir, ellos → van."
+      },
+      {
+        "type": "sentence_reorder",
+        "correctSentence": "Mañana vamos a Teotihuacán.",
+        "shuffledWords": [
+          "vamos",
+          "Mañana",
+          "Teotihuacán",
+          "a"
+        ],
+        "hint": "Time word first.",
+        "explanation": "ir, nosotros → vamos."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Complete: \"Ella ___ razón.\" (She is right.)",
+        "options": [
+          "tiene",
+          "es",
+          "está",
+          "va"
+        ],
+        "correctAnswer": "tiene",
+        "explanation": "\"tener razón\" = to be right."
+      }
+    ],
+    "4.2": [
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Yo ___ la tarea. (hacer)",
+        "correctAnswer": "hago",
+        "hint": "Irregular yo-form.",
+        "explanation": "hacer: yo hago."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Yo te ___ un regalo. (dar)",
+        "correctAnswer": "doy",
+        "hint": "Irregular yo-form.",
+        "explanation": "dar: yo doy."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Complete: \"¿Qué ___ ustedes los domingos?\"",
+        "options": [
+          "hacen",
+          "hacéis",
+          "hace",
+          "hago"
+        ],
+        "correctAnswer": "hacen",
+        "explanation": "hacer, ustedes → hacen."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "Mi abuela me da dulces y yo le do flores.",
+        "errorWord": "do",
+        "correctedWord": "doy",
+        "explanation": "dar: yo doy."
+      },
+      {
+        "type": "sentence_reorder",
+        "correctSentence": "Ellos hacen tortillas en casa.",
+        "shuffledWords": [
+          "tortillas",
+          "Ellos",
+          "casa",
+          "en",
+          "hacen"
+        ],
+        "hint": "Subject + verb + object.",
+        "explanation": "hacer, ellos → hacen."
+      }
+    ],
+    "4.3": [
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Yo ___ un café. (querer)",
+        "correctAnswer": "quiero",
+        "hint": "e → ie.",
+        "explanation": "querer: quiero."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "¿___ tú venir mañana? (poder)",
+        "correctAnswer": "Puedes",
+        "hint": "o → ue.",
+        "explanation": "poder: puedes."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Complete: \"Nosotros ___ (querer) viajar.\"",
+        "options": [
+          "queremos",
+          "quieremos",
+          "queriemos",
+          "quieren"
+        ],
+        "correctAnswer": "queremos",
+        "explanation": "No stem change in nosotros/vosotros."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "En el restaurante, ella siempre ___ enchiladas. (pedir)",
+        "correctAnswer": "pide",
+        "hint": "e → i.",
+        "explanation": "pedir: pide."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "Nosotros puedemos ayudar.",
+        "errorWord": "puedemos",
+        "correctedWord": "podemos",
+        "explanation": "nosotros keeps the original stem: podemos."
+      },
+      {
+        "type": "sentence_reorder",
+        "correctSentence": "Ellos quieren aprender español.",
+        "shuffledWords": [
+          "quieren",
+          "Ellos",
+          "español",
+          "aprender"
+        ],
+        "hint": "Modal + infinitive.",
+        "explanation": "querer, ellos → quieren."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Which form has a stem change?",
+        "options": [
+          "pido",
+          "pedimos",
+          "pedís",
+          "pedir"
+        ],
+        "correctAnswer": "pido",
+        "explanation": "Only the \"boot\" forms change: pido, pides, pide, piden."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Mis hermanos no ___ dormir. (poder)",
+        "correctAnswer": "pueden",
+        "hint": "o → ue, ellos.",
+        "explanation": "poder: pueden."
+      }
+    ],
+    "5.0": [
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Yo ___ levanto a las siete.",
+        "correctAnswer": "me",
+        "hint": "Reflexive pronoun for yo.",
+        "explanation": "yo → me levanto."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "¿A qué hora ___ duchas tú?",
+        "correctAnswer": "te",
+        "hint": "Reflexive pronoun for tú.",
+        "explanation": "tú → te duchas."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Complete: \"Nosotros ___ acostamos tarde.\"",
+        "options": [
+          "nos",
+          "se",
+          "os",
+          "me"
+        ],
+        "correctAnswer": "nos",
+        "explanation": "nosotros → nos."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "Me lavo mis manos antes de comer.",
+        "errorWord": "mis",
+        "correctedWord": "las",
+        "explanation": "With body parts use the definite article: me lavo las manos."
+      },
+      {
+        "type": "sentence_reorder",
+        "correctSentence": "Ellos se visten muy rápido.",
+        "shuffledWords": [
+          "muy",
+          "se",
+          "visten",
+          "Ellos",
+          "rápido"
+        ],
+        "hint": "Pronoun before the verb.",
+        "explanation": "ellos → se visten."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Which sentence is correct?",
+        "options": [
+          "Mi hermana se llama Lupe.",
+          "Mi hermana me llama Lupe.",
+          "Mi hermana llama se Lupe.",
+          "Mi hermana te llama Lupe."
+        ],
+        "correctAnswer": "Mi hermana se llama Lupe.",
+        "explanation": "ella → se llama."
+      }
+    ],
+    "6.0": [
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "___ un banco cerca. (There is)",
+        "correctAnswer": "Hay",
+        "hint": "Existence.",
+        "explanation": "\"hay\" = there is / there are."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "\"There are three students\" is…",
+        "options": [
+          "Hay tres estudiantes.",
+          "Están tres estudiantes.",
+          "Son tres estudiantes.",
+          "Hay los tres estudiantes."
+        ],
+        "correctAnswer": "Hay tres estudiantes.",
+        "explanation": "hay + number + noun."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "Hay el museo en la plaza.",
+        "errorWord": "el",
+        "correctedWord": "un",
+        "explanation": "\"hay\" goes with an indefinite article: hay un museo."
+      },
+      {
+        "type": "sentence_reorder",
+        "correctSentence": "No hay agua en la botella.",
+        "shuffledWords": [
+          "en",
+          "la",
+          "agua",
+          "No",
+          "hay",
+          "botella"
+        ],
+        "hint": "Negation goes first.",
+        "explanation": "Negation: no hay."
+      }
+    ],
+    "6.1": [
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Mañana voy ___ visitar a mi abuela.",
+        "correctAnswer": "a",
+        "hint": "ir + ? + infinitive",
+        "explanation": "Near future: ir a + infinitive."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Ahora estoy ___ (comer).",
+        "correctAnswer": "comiendo",
+        "hint": "-er → -iendo.",
+        "explanation": "comer → comiendo."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "What is the gerund of \"leer\"?",
+        "options": [
+          "leyendo",
+          "leiendo",
+          "leendo",
+          "leído"
+        ],
+        "correctAnswer": "leyendo",
+        "explanation": "Irregular gerund: leyendo."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "Esta noche voy a veo una película.",
+        "errorWord": "veo",
+        "correctedWord": "ver",
+        "explanation": "After \"ir a\" comes the infinitive: voy a ver."
+      },
+      {
+        "type": "sentence_reorder",
+        "correctSentence": "Ella está hablando por teléfono.",
+        "shuffledWords": [
+          "está",
+          "Ella",
+          "hablando",
+          "teléfono",
+          "por"
+        ],
+        "hint": "estar + gerund.",
+        "explanation": "Present progressive: está hablando."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "\"We are going to travel\" is…",
+        "options": [
+          "Vamos a viajar.",
+          "Vamos viajar.",
+          "Estamos a viajar.",
+          "Vamos a viajando."
+        ],
+        "correctAnswer": "Vamos a viajar.",
+        "explanation": "ir a + infinitive."
+      }
+    ],
+    "6.2": [
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "___ que estudiar mucho. (I have to)",
+        "correctAnswer": "Tengo",
+        "hint": "Obligation.",
+        "explanation": "tener que + infinitive."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Debes ___ más agua. (drink)",
+        "correctAnswer": "beber",
+        "hint": "Modal + infinitive.",
+        "explanation": "After a modal, use the infinitive."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Complete: \"¿___ ayudarme?\" (Can you…?)",
+        "options": [
+          "Puedes",
+          "Debes",
+          "Tienes",
+          "Quieres de"
+        ],
+        "correctAnswer": "Puedes",
+        "explanation": "poder = can."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "Necesito que comprar pan.",
+        "errorWord": "Necesito",
+        "correctedWord": "Tengo",
+        "explanation": "\"tener que\" expresses obligation; \"necesitar\" takes the infinitive directly."
+      },
+      {
+        "type": "sentence_reorder",
+        "correctSentence": "Quiero aprender a cocinar.",
+        "shuffledWords": [
+          "a",
+          "Quiero",
+          "cocinar",
+          "aprender"
+        ],
+        "hint": "Modal first.",
+        "explanation": "querer + infinitive."
+      }
+    ],
+    "6.3": [
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Me ___ los tacos. (gustar)",
+        "correctAnswer": "gustan",
+        "hint": "Plural noun.",
+        "explanation": "gustan + plural noun."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Me ___ bailar. (gustar)",
+        "correctAnswer": "gusta",
+        "hint": "Infinitive.",
+        "explanation": "gusta + infinitive."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Complete: \"A ella ___ gusta el café.\"",
+        "options": [
+          "le",
+          "les",
+          "se",
+          "la"
+        ],
+        "correctAnswer": "le",
+        "explanation": "a ella → le gusta."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "Me duelen la cabeza.",
+        "errorWord": "duelen",
+        "correctedWord": "duele",
+        "explanation": "\"la cabeza\" is singular: me duele."
+      },
+      {
+        "type": "sentence_reorder",
+        "correctSentence": "A nosotros nos encanta la música.",
+        "shuffledWords": [
+          "encanta",
+          "A",
+          "nos",
+          "nosotros",
+          "la",
+          "música"
+        ],
+        "hint": "A nosotros…",
+        "explanation": "nos encanta + singular noun."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "\"They are interested in history\" is…",
+        "options": [
+          "Les interesa la historia.",
+          "Les interesan la historia.",
+          "Se interesa la historia.",
+          "Le interesan la historia."
+        ],
+        "correctAnswer": "Les interesa la historia.",
+        "explanation": "les + interesa (singular noun)."
+      }
+    ],
+    "7.0": [
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Las casas son ___. (bonito)",
+        "correctAnswer": "bonitas",
+        "hint": "Feminine plural.",
+        "explanation": "Adjectives agree in gender and number."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Complete: \"Es un ___ estudiante.\"",
+        "options": [
+          "buen",
+          "bueno",
+          "buena",
+          "buenos"
+        ],
+        "correctAnswer": "buen",
+        "explanation": "bueno → buen before a masculine singular noun."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "Ella es una chica española y su amigo es españolo.",
+        "errorWord": "españolo",
+        "correctedWord": "español",
+        "explanation": "Nationality: español / española."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Complete: \"El cielo es ___.\" (blue)",
+        "options": [
+          "azul",
+          "azula",
+          "azulo",
+          "azules"
+        ],
+        "correctAnswer": "azul",
+        "explanation": "Adjectives ending in a consonant don't change for gender."
+      },
+      {
+        "type": "sentence_reorder",
+        "correctSentence": "Es un gran hombre.",
+        "shuffledWords": [
+          "Es",
+          "un",
+          "hombre",
+          "gran"
+        ],
+        "hint": "gran before the noun.",
+        "explanation": "grande → gran before a singular noun (\"great\")."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Hoy es el ___ día de clases. (primero)",
+        "correctAnswer": "primer",
+        "hint": "Shortened before masculine singular.",
+        "explanation": "primero → primer."
+      }
+    ],
+    "7.1": [
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "___ libro aquí es mío. (this)",
+        "correctAnswer": "Este",
+        "hint": "Close, masculine.",
+        "explanation": "este = this (masc.)."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "¿Ves ___ montañas allá lejos? (those over there)",
+        "correctAnswer": "aquellas",
+        "hint": "Far, feminine plural.",
+        "explanation": "aquellas = those over there (fem. pl.)."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Complete: \"___ es nuestra casa.\" (our, feminine)",
+        "options": [
+          "Nuestra",
+          "Nuestro",
+          "Nuestros",
+          "Mi"
+        ],
+        "correctAnswer": "Nuestra",
+        "explanation": "nuestro changes for gender: nuestra casa."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "Mis hermana vive en Monterrey.",
+        "errorWord": "Mis",
+        "correctedWord": "Mi",
+        "explanation": "Singular noun → mi."
+      },
+      {
+        "type": "sentence_reorder",
+        "correctSentence": "Esos zapatos son muy caros.",
+        "shuffledWords": [
+          "zapatos",
+          "Esos",
+          "caros",
+          "son",
+          "muy"
+        ],
+        "hint": "Demonstrative first.",
+        "explanation": "ese/esos = that/those."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Complete: \"Ellos visitan a ___ abuelos.\" (their)",
+        "options": [
+          "sus",
+          "su",
+          "suyos",
+          "tus"
+        ],
+        "correctAnswer": "sus",
+        "explanation": "Plural noun → sus."
+      }
+    ],
+    "7.2": [
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Es ___ difícil. (very)",
+        "correctAnswer": "muy",
+        "hint": "Before an adjective.",
+        "explanation": "\"muy\" goes before adjectives/adverbs."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Trabajas ___. (a lot)",
+        "correctAnswer": "mucho",
+        "hint": "After a verb.",
+        "explanation": "\"mucho\" after verbs."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Complete: \"Tengo ___ amigas en Puebla.\" (many)",
+        "options": [
+          "muchas",
+          "muy",
+          "mucho",
+          "muchos"
+        ],
+        "correctAnswer": "muchas",
+        "explanation": "\"mucho\" agrees with the noun: muchas amigas."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "rápida → ___",
+        "correctAnswer": "rápidamente",
+        "hint": "feminine + -mente",
+        "explanation": "-mente adverbs are built from the feminine form."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "Ella habla muy despacio pero escribe rápidamento.",
+        "errorWord": "rápidamento",
+        "correctedWord": "rápidamente",
+        "explanation": "Adverbs end in -mente."
+      },
+      {
+        "type": "sentence_reorder",
+        "correctSentence": "Nunca como carne los lunes.",
+        "shuffledWords": [
+          "Nunca",
+          "carne",
+          "como",
+          "los",
+          "lunes"
+        ],
+        "hint": "Time adverb first.",
+        "explanation": "nunca = never."
+      }
+    ],
+    "8.0": [
+      {
+        "type": "multiple_choice",
+        "prompt": "Which is a correct yes/no question?",
+        "options": [
+          "¿Hablas español?",
+          "¿Español hablas tú no?",
+          "Hablas español¿",
+          "¿Tú hablas español no?"
+        ],
+        "correctAnswer": "¿Hablas español?",
+        "explanation": "Intonation and ¿…? turn a statement into a question."
+      },
+      {
+        "type": "sentence_reorder",
+        "correctSentence": "¿Vive tu hermano en Mérida?",
+        "shuffledWords": [
+          "tu",
+          "Mérida",
+          "en",
+          "Vive",
+          "hermano"
+        ],
+        "hint": "Verb before the subject.",
+        "explanation": "Questions can invert verb and subject."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "How do you write the question \"Do you have time?\"",
+        "options": [
+          "¿Tienes tiempo?",
+          "Tienes tiempo?",
+          "¿Tienes tiempo¿",
+          "?Tienes tiempo?"
+        ],
+        "correctAnswer": "¿Tienes tiempo?",
+        "explanation": "Spanish questions open with ¿ and close with ?."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "¿___ estudias español? (Why)",
+        "correctAnswer": "Por qué",
+        "hint": "Two words in questions.",
+        "explanation": "¿Por qué? = why; porque = because."
+      }
+    ],
+    "8.1": [
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "¿___ vives? (Where)",
+        "correctAnswer": "Dónde",
+        "hint": "Place.",
+        "explanation": "¿Dónde? = where."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "¿___ años tienes?",
+        "correctAnswer": "Cuántos",
+        "hint": "How many (masc.)",
+        "explanation": "\"años\" is masculine plural → cuántos."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Complete: \"¿___ es tu nombre?\"",
+        "options": [
+          "Cuál",
+          "Qué",
+          "Quién",
+          "Cómo"
+        ],
+        "correctAnswer": "Cuál",
+        "explanation": "\"¿Cuál es tu nombre?\" asks which/what."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Complete: \"¿___ vas? — Voy al mercado.\"",
+        "options": [
+          "Adónde",
+          "Dónde",
+          "Cuándo",
+          "Quién"
+        ],
+        "correctAnswer": "Adónde",
+        "explanation": "With movement (ir) use ¿adónde?"
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "¿Quién son ellas?",
+        "errorWord": "Quién",
+        "correctedWord": "Quiénes",
+        "explanation": "Plural subject → ¿quiénes?"
+      },
+      {
+        "type": "sentence_reorder",
+        "correctSentence": "¿Cuándo es tu cumpleaños?",
+        "shuffledWords": [
+          "es",
+          "tu",
+          "Cuándo",
+          "cumpleaños"
+        ],
+        "hint": "Question word first.",
+        "explanation": "¿Cuándo? = when."
+      }
+    ],
+    "8.2": [
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "No hay ___ en la nevera. (nothing)",
+        "correctAnswer": "nada",
+        "hint": "Negative word.",
+        "explanation": "nada = nothing."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "No conozco a ___ aquí. (nobody)",
+        "correctAnswer": "nadie",
+        "hint": "Negative word for people.",
+        "explanation": "nadie = nobody."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "\"I don't like it either\" is…",
+        "options": [
+          "A mí tampoco me gusta.",
+          "A mí también no me gusta.",
+          "A mí no tampoco gusta.",
+          "A mí nada me gusta."
+        ],
+        "correctAnswer": "A mí tampoco me gusta.",
+        "explanation": "tampoco = neither / not either."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "No tengo ningún problemas.",
+        "errorWord": "problemas",
+        "correctedWord": "problema",
+        "explanation": "\"ningún\" goes with a singular noun."
+      },
+      {
+        "type": "sentence_reorder",
+        "correctSentence": "Nunca voy al gimnasio.",
+        "shuffledWords": [
+          "gimnasio",
+          "Nunca",
+          "voy",
+          "al"
+        ],
+        "hint": "nunca first, no \"no\" needed.",
+        "explanation": "Negative word before the verb replaces \"no\"."
+      }
+    ],
+    "9.0": [
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Este regalo es ___ ti. (for)",
+        "correctAnswer": "para",
+        "hint": "Recipient.",
+        "explanation": "para = recipient."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Gracias ___ todo.",
+        "correctAnswer": "por",
+        "hint": "Fixed expression.",
+        "explanation": "Gracias por…"
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Complete: \"Estudio ___ aprender.\"",
+        "options": [
+          "para",
+          "por",
+          "de",
+          "en"
+        ],
+        "correctAnswer": "para",
+        "explanation": "Purpose → para."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Complete: \"Lo compré ___ diez pesos.\"",
+        "options": [
+          "por",
+          "para",
+          "con",
+          "en"
+        ],
+        "correctAnswer": "por",
+        "explanation": "Exchange → por."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "Salgo por México mañana.",
+        "errorWord": "por",
+        "correctedWord": "para",
+        "explanation": "Destination → para."
+      },
+      {
+        "type": "sentence_reorder",
+        "correctSentence": "La farmacia está entre el banco y el parque.",
+        "shuffledWords": [
+          "el",
+          "y",
+          "parque",
+          "banco",
+          "está",
+          "el",
+          "farmacia",
+          "entre",
+          "La"
+        ],
+        "hint": "entre … y …",
+        "explanation": "entre = between."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Vivo aquí ___ enero. (since)",
+        "correctAnswer": "desde",
+        "hint": "Starting point in time.",
+        "explanation": "desde = from / since."
+      }
+    ],
+    "9.1": [
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "15 = ___",
+        "correctAnswer": "quince",
+        "hint": "Teen number.",
+        "explanation": "15 = quince."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "How do you say 45?",
+        "options": [
+          "cuarenta y cinco",
+          "cuarentaicinco",
+          "cuarenta cinco",
+          "cuatro y cinco"
+        ],
+        "correctAnswer": "cuarenta y cinco",
+        "explanation": "From 31 on: tens + y + units."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Hay ___ estudiantes. (21, masculine noun)",
+        "correctAnswer": "veintiún",
+        "hint": "\"uno\" shortens before masculine nouns.",
+        "explanation": "veintiuno → veintiún before a masculine noun."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "El libro cuesta ciento pesos.",
+        "errorWord": "ciento",
+        "correctedWord": "cien",
+        "explanation": "Exactly 100 is \"cien\"."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "\"The third day\" is…",
+        "options": [
+          "el tercer día",
+          "el tercero día",
+          "el tres día",
+          "la tercera día"
+        ],
+        "correctAnswer": "el tercer día",
+        "explanation": "tercero → tercer before a masculine singular noun."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Vivo en el ___ piso. (5th)",
+        "correctAnswer": "quinto",
+        "hint": "Ordinal.",
+        "explanation": "5th = quinto."
+      }
+    ],
+    "9.2": [
+      {
+        "type": "multiple_choice",
+        "prompt": "It is 1:00. What do you say?",
+        "options": [
+          "Es la una.",
+          "Son las una.",
+          "Es las una.",
+          "Son la una."
+        ],
+        "correctAnswer": "Es la una.",
+        "explanation": "One o'clock is singular: es la una."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Son las tres y ___. (3:30)",
+        "correctAnswer": "media",
+        "hint": "Half.",
+        "explanation": "y media = half past."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Son las cinco ___ cuarto. (4:45)",
+        "correctAnswer": "menos",
+        "hint": "Quarter to.",
+        "explanation": "menos cuarto = quarter to."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "Es las cuatro de la tarde.",
+        "errorWord": "Es",
+        "correctedWord": "Son",
+        "explanation": "From two o'clock on: son las…"
+      },
+      {
+        "type": "sentence_reorder",
+        "correctSentence": "¿Qué hora es?",
+        "shuffledWords": [
+          "es",
+          "Qué",
+          "hora"
+        ],
+        "hint": "Question word first.",
+        "explanation": "¿Qué hora es? = what time is it?"
+      }
+    ],
+    "9.3": [
+      {
+        "type": "multiple_choice",
+        "prompt": "How do you write \"on Mondays\" (every week)?",
+        "options": [
+          "los lunes",
+          "el lunes",
+          "Los Lunes",
+          "en lunes"
+        ],
+        "correctAnswer": "los lunes",
+        "explanation": "Habitual: los lunes; days are lowercase."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Hoy es el ___ de mayo. (1st)",
+        "correctAnswer": "primero",
+        "hint": "The 1st is special.",
+        "explanation": "Dates use cardinals, except \"el primero\"."
+      },
+      {
+        "type": "error_correction",
+        "sentenceWithError": "Mi cumpleaños es en Marzo.",
+        "errorWord": "Marzo",
+        "correctedWord": "marzo",
+        "explanation": "Months are lowercase in Spanish."
+      },
+      {
+        "type": "fill_in_blank",
+        "sentenceWithBlank": "Hablo español ___ inglés. (and, before i-)",
+        "correctAnswer": "e",
+        "hint": "\"y\" changes before i-/hi-.",
+        "explanation": "y → e before a word starting with i-/hi-."
+      },
+      {
+        "type": "multiple_choice",
+        "prompt": "Complete: \"No puedo ir ___ estoy enfermo.\"",
+        "options": [
+          "porque",
+          "por qué",
+          "pero",
+          "cuando"
+        ],
+        "correctAnswer": "porque",
+        "explanation": "porque = because."
+      },
+      {
+        "type": "sentence_reorder",
+        "correctSentence": "Si tienes tiempo, llámame.",
+        "shuffledWords": [
+          "Si",
+          "tiempo",
+          "tienes",
+          "llámame"
+        ],
+        "hint": "Start with \"si\".",
+        "explanation": "si = if."
+      }
+    ]
+  }
+}

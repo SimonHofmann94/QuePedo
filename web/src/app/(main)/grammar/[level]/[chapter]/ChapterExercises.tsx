@@ -8,6 +8,7 @@ import { ProgressBar } from "@/components/ui/progress"
 import { CheckIcon, XIcon } from "@/components/ui/icons"
 import { checkGrammarAnswer, exerciseKey, normalizeGrammarAnswer } from "@chingon/shared"
 import { recordGrammarProgress } from "@/actions/grammar"
+import { JourneyResult, type JourneyFinish } from "@/components/features/grammar/journey/JourneyResult"
 import type {
   GrammarQuestion,
   MultipleChoiceQuestion,
@@ -31,6 +32,8 @@ interface Props {
   exercises: GrammarQuestion[]
   level: string
   chapterId: number
+  /** Journey mode: score the step/test and show the pass/fail screen instead. */
+  journey?: JourneyFinish
 }
 
 function emptyState(q: GrammarQuestion | undefined): QuestionState {
@@ -44,7 +47,7 @@ function emptyState(q: GrammarQuestion | undefined): QuestionState {
   }
 }
 
-export function ChapterExercises({ exercises, level, chapterId }: Props) {
+export function ChapterExercises({ exercises, level, chapterId, journey }: Props) {
   const [index, setIndex] = useState(0)
   const [done, setDone] = useState(false)
   const [results, setResults] = useState<Result[]>([])
@@ -85,6 +88,10 @@ export function ChapterExercises({ exercises, level, chapterId }: Props) {
       results.map((r) => ({ content_key: exerciseKey(r.question), correct: r.correct })),
     )
   }, [done, level, chapterId, results])
+
+  if (done && journey) {
+    return <JourneyResult correct={results.filter((r) => r.correct).length} total={results.length} journey={journey} />
+  }
 
   if (done) {
     const correctCount = results.filter((r) => r.correct).length

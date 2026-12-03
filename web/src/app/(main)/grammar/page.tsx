@@ -1,131 +1,132 @@
 import Link from "next/link"
+import { getLocale } from "next-intl/server"
+import { getGrammarLevel, getStepExercises, TEST_QUESTIONS } from "@chingon/shared"
 import { Badge } from "@/components/ui/badge"
-import { ProgressBar } from "@/components/ui/progress"
-import { LockIcon } from "@/components/ui/icons"
-import { TalaveraTile } from "@/components/ui/motifs"
-import { isFreeGrammarLevel, isUserPremium } from "@/lib/premium"
+import { JourneyMap } from "@/components/features/grammar/journey/JourneyMap"
+import { ScrollToCurrent } from "@/components/features/grammar/journey/ScrollToCurrent"
+import { getJourneyState } from "@/lib/grammarJourney"
 
-const LEVELS = [
-  { code: "A1", label: "Principiante", desc: "Saludos, verbos regulares, pronombres", progress: 100, state: "done",      color: "var(--chili-500)" },
-  { code: "A2", label: "Elemental",   desc: "Pretérito, futuro, objetos directos",  progress: 62,  state: "current",   color: "var(--jade-500)" },
-  { code: "B1", label: "Intermedio",  desc: "Subjuntivo, condicional, por/para",    progress: 0,   state: "available", color: "var(--cielo-500)" },
-  { code: "B2", label: "Alto",        desc: "Subjuntivo imperfecto, voz pasiva",     progress: 0,   state: "available", color: "var(--maiz-400)" },
-  { code: "C1", label: "Avanzado",    desc: "Matices, registros, expresiones",        progress: 0,   state: "available", color: "var(--jacaranda-500)" },
-  { code: "C2", label: "Maestría",    desc: "Fluidez nativa, literatura, dialectos", progress: 0,   state: "available", color: "var(--rosa-500)" },
-] as const
-
-const LEVEL_BADGE = {
-  A1: "chili", A2: "jade", B1: "cielo", B2: "maiz", C1: "jacaranda", C2: "rosa",
-} as const
+const LEVELS = ["a1", "a2", "b1", "b2", "c1", "c2"] as const
 
 export default async function GrammarPage() {
-  const userLevel = "A2"
-  const premium = await isUserPremium()
+  const locale = await getLocale()
+  const state = (await getJourneyState("a1"))!
+  const { region, progress, isAdmin } = state
+  const level = getGrammarLevel(region.level, locale)!
+  const chapterTitles = Object.fromEntries(level.chapters.map((c) => [c.id, c.title]))
+
+  // The floating "what's next" card.
+  const cur = progress.current
+  const curStop = cur ? region.stops.find((s) => s.chapterId === cur.chapterId)! : null
+  const curChapter = cur ? level.chapters.find((c) => c.id === cur.chapterId)! : null
+  let cardTitle = ""
+  let cardMeta = ""
+  if (cur && curStop && curChapter) {
+    if (cur.step === "test") {
+      cardTitle = `Examen: ${curChapter.title}`
+      cardMeta = `${TEST_QUESTIONS} preguntas · desde 80 % llegas a ${curStop.sight.split(",")[0]}`
+    } else {
+      cardTitle = curStop.steps[cur.step].map((i) => curChapter.sections[i].title).join(" · ")
+      cardMeta = `${getStepExercises(region.level, cur.chapterId, cur.step).length} ejercicios · ${curChapter.title}`
+    }
+  }
 
   return (
-    <div className="p-6 md:p-10">
-      <div className="mx-auto max-w-7xl">
-        {/* Header */}
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div className="pb-6 md:p-10">
+      <ScrollToCurrent />
+      <div className="mx-auto max-w-[440px]">
+        {/* Region banner */}
+        <div className="flex items-end justify-between gap-3 px-4 pb-4 pt-5 md:px-0">
           <div>
             <div className="font-mono text-[11px] font-bold uppercase tracking-[2px] text-chili-500">
-              Tu ruta
+              Tu ruta · Etapa 1 · {region.level.toUpperCase()}
             </div>
-            <div className="mt-1 font-display text-[40px] font-extrabold leading-none tracking-tight text-ink-800 md:text-5xl">
-              Gramática
-            </div>
-            <div className="mt-2 max-w-xl text-[15px] text-ink-500">
-              Del «hola» al «me cae re gordo» · 6 niveles · CEFR oficial
+            <div className="mt-1 font-display text-[34px] font-extrabold leading-none tracking-tight text-ink-800">
+              {region.flag} {region.name}
             </div>
           </div>
-          <div className="text-right">
-            <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-400">
-              Nivel actual
-            </div>
-            <div className="font-display text-5xl font-extrabold leading-none tracking-tight text-jade-500">
-              {userLevel}
-            </div>
+          <div className="rounded-full border-2 border-ink-700 bg-white px-3 py-1 font-mono text-xs font-extrabold text-ink-800">
+            🎫 {progress.stamps} / {region.stops.length}
           </div>
         </div>
 
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {LEVELS.map((l) => {
-            const isPremiumOnly = !isFreeGrammarLevel(l.code) && !premium
-            const locked = false
-            const current = l.state === "current"
-            const done = l.state === "done"
-            const cardClass = `relative block min-h-[240px] overflow-hidden rounded-[20px] p-7 transition-shadow ${
-              locked
-                ? "border border-ink-100 bg-ink-50 opacity-60"
-                : current
-                  ? "border-[3px] bg-white shadow-[0_6px_0_var(--jade-500)] hover:shadow-[0_8px_0_var(--jade-500)]"
-                  : "border border-ink-100 bg-white shadow-sm hover:shadow-md"
-            }`
-            const cardStyle = current ? { borderColor: l.color } : undefined
-            const cardContent = (<>
-                {!locked && (
-                  <div className="pointer-events-none absolute -right-8 -top-8 opacity-[0.08]">
-                    <TalaveraTile size={120} />
-                  </div>
-                )}
-                <div className="relative mb-5 flex items-start justify-between">
-                  <div
-                    className="flex h-14 w-14 items-center justify-center rounded-[16px] font-display text-2xl font-extrabold text-white"
-                    style={{
-                      background: locked ? "var(--ink-200)" : l.color,
-                      boxShadow: locked ? "none" : "0 4px 0 rgba(0,0,0,.15)",
-                    }}
-                  >
-                    {locked ? <LockIcon size={22} /> : l.code}
-                  </div>
-                  {done && (
-                    <Badge color="jade" variant="solid" size="sm">
-                      ✓ Completo
-                    </Badge>
-                  )}
-                  {current && (
-                    <Badge color="maiz" variant="solid" size="sm">
-                      ⚡ Ahora
-                    </Badge>
-                  )}
-                  {isPremiumOnly && (
-                    <Badge color="maiz" variant="solid" size="sm">
-                      <LockIcon size={11} /> Premium
-                    </Badge>
-                  )}
-                </div>
-                <div className="font-display text-2xl font-bold tracking-tight text-ink-800">
-                  Nivel {l.code}
-                </div>
-                <div className="mt-1 text-sm font-semibold text-ink-600">{l.label}</div>
-                <div className="mt-2 text-xs leading-snug text-ink-500">{l.desc}</div>
-                <div className="mt-4">
-                  <ProgressBar value={l.progress} color={l.color} height={8} />
-                  <div className="mt-1.5 font-mono text-[11px] font-semibold text-ink-500">
-                    {l.progress}% ·{" "}
-                    {l.progress === 100 ? "¡ya lo dominas!" : current ? "sigue así" : "empezar →"}
-                  </div>
-                </div>
-                {/* CEFR family-tag pill bottom-left for color reinforcement */}
-                <div className="absolute bottom-4 left-7">
-                  <Badge color={LEVEL_BADGE[l.code]} variant="soft" size="sm">
-                    CEFR {l.code}
-                  </Badge>
-                </div>
-              </>)
-            return locked ? (
-              <div key={l.code} className={cardClass} style={cardStyle}>{cardContent}</div>
-            ) : (
+        {/* The map */}
+        <div className="overflow-hidden border-y-2 border-ink-700 md:rounded-[24px] md:border-2 md:shadow-[0_6px_0_var(--ink-700)]">
+          <JourneyMap region={region} progress={progress} chapterTitles={chapterTitles} isAdmin={isAdmin} />
+        </div>
+
+        {/* Border crossing to the next region */}
+        {region.next && (
+          <div className="px-4 pt-5 md:px-0">
+            {progress.complete || isAdmin ? (
               <Link
-                key={l.code}
-                href={`/grammar/${l.code.toLowerCase()}`}
-                className={cardClass}
-                style={cardStyle}
+                href={`/grammar/${region.next.level}`}
+                className="block rounded-[20px] border-[3px] border-jade-500 bg-white p-5 text-center shadow-[0_4px_0_var(--jade-600)]"
               >
-                {cardContent}
+                <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-jade-600">
+                  Frontera abierta · {region.next.level.toUpperCase()}
+                </div>
+                <div className="mt-1 font-display text-xl font-extrabold text-ink-800">
+                  {region.next.flag} {region.next.name}
+                </div>
+                <div className="mt-1 text-sm text-ink-500">{region.next.teaser}</div>
               </Link>
-            )
-          })}
+            ) : (
+              <div className="rounded-[20px] border-2 border-dashed border-ink-200 bg-white/70 p-5 text-center">
+                <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-400">
+                  🔒 Frontera · {region.next.level.toUpperCase()}
+                </div>
+                <div className="mt-1 font-display text-xl font-extrabold text-ink-700">
+                  {region.next.flag} {region.next.name}
+                </div>
+                <div className="mt-1 text-sm text-ink-400">
+                  Termina los {region.stops.length} exámenes de {region.name} para cruzar.
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {isAdmin && (
+          <div className="px-4 pt-5 md:px-0">
+            <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-ink-400">
+              Admin · todos los niveles
+            </div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {LEVELS.map((l) => (
+                <Link key={l} href={`/grammar/${l}`}>
+                  <Badge color="cielo" variant="soft" size="md">{l.toUpperCase()}</Badge>
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* What's next — floats above the tab bar while scrolling the map */}
+        <div className="sticky bottom-[calc(6.75rem+env(safe-area-inset-bottom))] z-10 px-3 pt-4 md:bottom-6 md:px-0">
+          {cur ? (
+            <div className="rounded-[20px] border-[3px] border-chili-500 bg-white px-4 py-3 shadow-[0_4px_0_var(--chili-700)]">
+              <div className="font-mono text-[11px] font-extrabold uppercase tracking-wider text-chili-600">
+                Cap. {cur.chapterId + 1} ·{" "}
+                {cur.step === "test" ? "Examen" : `Etapa ${cur.step + 1} de ${curStop!.steps.length}`}
+              </div>
+              <div className="mt-0.5 line-clamp-1 font-display text-lg font-extrabold leading-tight text-ink-800">
+                {cardTitle}
+              </div>
+              <div className="mt-1 line-clamp-1 text-[13px] text-ink-500">{cardMeta}</div>
+              <Link
+                href={`/grammar/${region.level}/${cur.chapterId}/${cur.step}`}
+                className="mt-2.5 flex w-full items-center justify-center rounded-[14px] bg-chili-500 py-2.5 font-display text-base font-bold text-white shadow-[0_4px_0_var(--chili-700)] active:translate-y-1 active:shadow-none"
+              >
+                ¡Dale!
+              </Link>
+            </div>
+          ) : (
+            <div className="rounded-[20px] border-[3px] border-jade-500 bg-white p-4 text-center shadow-[0_4px_0_var(--jade-600)]">
+              <div className="font-marker text-2xl text-jade-600">¡{region.name} es tuyo!</div>
+              <div className="mt-1 text-sm text-ink-500">Todos los sellos conseguidos. ¡Chingón!</div>
+            </div>
+          )}
         </div>
       </div>
     </div>

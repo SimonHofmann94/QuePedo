@@ -1,11 +1,12 @@
 import Link from "next/link"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import { ArrowLeft } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { LockIcon } from "@/components/ui/icons"
-import { getGrammarLevel } from "@chingon/shared"
+import { getGrammarLevel, getJourney } from "@chingon/shared"
 import { getLocale } from "next-intl/server"
-import { isFreeGrammarLevel, isUserPremium } from "@/lib/premium"
+import { isGrammarLevelOpen } from "@/lib/grammarJourney"
+import { getUserAccess, isFreeGrammarLevel, isUserPremium } from "@/lib/premium"
 
 const LEVEL_TITLES: Record<string, string> = {
   a1: "A1 — Principiante",
@@ -40,6 +41,10 @@ export default async function GrammarLevelPage({
   params: Promise<{ level: string }>
 }) {
   const { level } = await params
+  // A1 is the journey map now; later levels open once it's done (admins: always).
+  if (getJourney(level) && !(await getUserAccess()).isAdmin) redirect("/grammar")
+  if (!(await isGrammarLevelOpen(level))) redirect("/grammar")
+
   const locale = await getLocale()
   const data = getGrammarLevel(level, locale)
   if (!data) notFound()
