@@ -19,6 +19,7 @@ export {
 export { serializeChapterContent } from './serialize'
 export { getBakedExercises, hasBakedExercises } from '../content/grammar-exercises'
 export { fewShotExamples, fewShotPromptBlock } from './fewShotExamples'
+export * from './journey'
 
 import type { GrammarLevel } from './types'
 import { grammarA1 } from './a1'

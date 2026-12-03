@@ -9,6 +9,8 @@
 import assert from 'node:assert'
 import { getBakedExercises } from './index'
 import { grammarQuestionSchema } from '../../grammar/exerciseSchema'
+import { journeyStepExerciseSets } from '../../grammar/journey'
+import type { GrammarQuestion } from '../../grammar/exerciseTypes'
 
 const LEVELS = ['a1', 'a2', 'b1', 'b2', 'c1', 'c2']
 const CHAPTERS_PER_LEVEL = 25 // upper bound; missing ids are skipped
@@ -37,11 +39,25 @@ function assertNoAccentTwin(at: string, answer: string, alternatives: readonly s
 const words = (sentence: string) =>
   sentence.split(/\s+/).map((w) => w.replace(PUNCT, '')).filter(Boolean)
 
-let checked = 0
+// Chapter bake + the hand-written journey step sets (steps/<level>.json).
+const items: [string, GrammarQuestion][] = []
 for (const level of LEVELS) {
   for (let id = 0; id < CHAPTERS_PER_LEVEL; id++) {
-    for (const q of getBakedExercises(level, id) ?? []) {
-      const at = `${level}/${id} [${q.type}]`
+    for (const q of getBakedExercises(level, id) ?? []) items.push([`${level}/${id}`, q])
+  }
+}
+for (const [level, set] of Object.entries(journeyStepExerciseSets)) {
+  for (const [step, list] of Object.entries(set.steps)) {
+    assert.ok(list.length >= 4, `${level} step ${step}: fewer than 4 exercises`)
+    for (const q of list) items.push([`${level}/step ${step}`, q])
+  }
+}
+
+let checked = 0
+{
+  {
+    for (const [where, q] of items) {
+      const at = `${where} [${q.type}]`
       checked++
 
       assert.ok(grammarQuestionSchema.safeParse(q).success, `${at}: fails the schema`)
@@ -113,4 +129,4 @@ for (const level of LEVELS) {
   }
 }
 
-console.log(`✓ integrity.check.ts — ${checked} baked exercises across ${LEVELS.length} levels`)
+console.log(`✓ integrity.check.ts — ${checked} baked + journey exercises across ${LEVELS.length} levels`)
