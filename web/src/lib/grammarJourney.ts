@@ -83,3 +83,23 @@ export function getChapterTestQuestions(level: string, chapterId: number): Gramm
   const pool = mergePool(getChapterExercises(level, chapterId) ?? [], getChapterStepExercises(level, chapterId))
   return selectSession(pool, TEST_QUESTIONS)
 }
+
+/**
+ * Chapter ids the learner may read in the "Capítulos" view: on a journey
+ * level, every chapter whose first step is open on the map; elsewhere, all
+ * of them (the level itself is gated by isGrammarLevelOpen). Admins: all.
+ */
+export async function getReachedChapters(level: string, chapterIds: number[]): Promise<Set<number>> {
+  const state = await getJourneyState(level)
+  if (!state || state.isAdmin) return new Set(chapterIds)
+  return new Set(
+    chapterIds.filter((id) => state.progress.nodes.some((n) => n.chapterId === id && n.state !== "locked")),
+  )
+}
+
+/** Chapter ids whose test is passed (✓ in the chapter list). */
+export async function getStampedChapters(level: string): Promise<Set<number>> {
+  const state = await getJourneyState(level)
+  if (!state) return new Set()
+  return new Set(state.progress.nodes.filter((n) => n.step === "test" && n.state === "done").map((n) => n.chapterId))
+}

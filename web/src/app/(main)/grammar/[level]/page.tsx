@@ -3,10 +3,10 @@ import { notFound, redirect } from "next/navigation"
 import { ArrowLeft } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { LockIcon } from "@/components/ui/icons"
-import { getGrammarLevel, getJourney } from "@chingon/shared"
+import { getGrammarLevel } from "@chingon/shared"
 import { getLocale } from "next-intl/server"
-import { isGrammarLevelOpen } from "@/lib/grammarJourney"
-import { getUserAccess, isFreeGrammarLevel, isUserPremium } from "@/lib/premium"
+import { getReachedChapters, getStampedChapters, isGrammarLevelOpen } from "@/lib/grammarJourney"
+import { isFreeGrammarLevel, isUserPremium } from "@/lib/premium"
 
 const LEVEL_TITLES: Record<string, string> = {
   a1: "A1 — Principiante",
@@ -41,9 +41,8 @@ export default async function GrammarLevelPage({
   params: Promise<{ level: string }>
 }) {
   const { level } = await params
-  // A1 is the journey map now; later levels open once it's done (admins: always).
-  if (getJourney(level) && !(await getUserAccess()).isAdmin) redirect("/grammar")
-  if (!(await isGrammarLevelOpen(level))) redirect("/grammar")
+  // Later levels open once the A1 journey is done (admins: always).
+  if (!(await isGrammarLevelOpen(level))) redirect("/grammar?view=capitulos")
 
   const locale = await getLocale()
   const data = getGrammarLevel(level, locale)
@@ -61,7 +60,7 @@ export default async function GrammarLevelPage({
         <div className="p-6 md:p-10">
           <div className="mx-auto max-w-2xl">
             <Link
-              href="/grammar"
+              href="/grammar?view=capitulos"
               className="mb-6 inline-flex items-center gap-2 text-ink-500 transition-colors hover:text-ink-800"
             >
               <ArrowLeft className="h-5 w-5" />
@@ -92,11 +91,16 @@ export default async function GrammarLevelPage({
     }
   }
 
+  const [reached, stamps] = await Promise.all([
+    getReachedChapters(level, data.chapters.map((c) => c.id)),
+    getStampedChapters(level),
+  ])
+
   return (
     <div className="p-6 md:p-10">
       <div className="mx-auto max-w-5xl">
         <Link
-          href="/grammar"
+          href="/grammar?view=capitulos"
           className="mb-6 inline-flex items-center gap-2 text-ink-500 transition-colors hover:text-ink-800"
         >
           <ArrowLeft className="h-5 w-5" />
@@ -118,17 +122,18 @@ export default async function GrammarLevelPage({
         </div>
 
         <div className="grid gap-4 md:grid-cols-2">
-          {data.chapters.map((chapter, idx) => (
-            <Link
-              key={chapter.id}
-              href={`/grammar/${level.toLowerCase()}/${chapter.id}`}
-              className="group flex items-center gap-4 rounded-[20px] border border-ink-100 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
-            >
+          {data.chapters.map((chapter, idx) => {
+            const open = reached.has(chapter.id)
+            const stamped = stamps.has(chapter.id)
+            const cardInner = (<>
               <div
                 className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[16px] font-display text-xl font-extrabold text-white"
-                style={{ background: color, boxShadow: "0 4px 0 rgba(0,0,0,.15)" }}
+                style={{
+                  background: open ? (stamped ? "var(--jade-500)" : color) : "var(--ink-200)",
+                  boxShadow: open ? "0 4px 0 rgba(0,0,0,.15)" : "none",
+                }}
               >
-                {idx + 1}
+                {open ? (stamped ? "✓" : idx + 1) : <LockIcon size={20} />}
               </div>
               <div className="flex-1 min-w-0">
                 <div className="font-display text-lg font-bold leading-tight tracking-tight text-ink-800">
@@ -139,11 +144,29 @@ export default async function GrammarLevelPage({
                   {chapter.sections.length === 1 ? "sección" : "secciones"}
                 </div>
               </div>
-              <span className="text-xl text-ink-400 transition-transform group-hover:translate-x-1">
-                →
-              </span>
-            </Link>
-          ))}
+              {open && (
+                <span className="text-xl text-ink-400 transition-transform group-hover:translate-x-1">
+                  →
+                </span>
+              )}
+            </>)
+            return open ? (
+              <Link
+                key={chapter.id}
+                href={`/grammar/${level.toLowerCase()}/${chapter.id}`}
+                className="group flex items-center gap-4 rounded-[20px] border border-ink-100 bg-white p-5 shadow-sm transition-shadow hover:shadow-md"
+              >
+                {cardInner}
+              </Link>
+            ) : (
+              <div
+                key={chapter.id}
+                className="flex items-center gap-4 rounded-[20px] border border-ink-100 bg-ink-50 p-5 opacity-60"
+              >
+                {cardInner}
+              </div>
+            )
+          })}
         </div>
       </div>
     </div>
